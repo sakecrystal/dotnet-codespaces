@@ -9,7 +9,7 @@
 <h1 class="text-danger">Something went wrong</h1>
 <p>An error occurred while processing your request. Please try again, or go back to the <a asp-page="/Index">home page</a>.</p>
 
-@if (Model.ShowRequestId)
+@if (Model.ShowRequestId())
 {
     <p>If the problem continues, report this request ID: <code>@Model.RequestId</code></p>
 }

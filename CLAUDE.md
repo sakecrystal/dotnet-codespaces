@@ -27,6 +27,7 @@ CI (`.github/workflows/build.yml`) restores, builds (Release) and tests `SampleA
 - **Weather pages don't call the app's own API.** `/Weather` (`Pages/Weather/Index`) gets the forecast from `OpenMeteoWeatherService` in its PageModel. `/Weather/Api` (`Pages/Weather/Api`) renders no data on the server; `wwwroot/js/weather-api.js` fetches `/weatherforecast` or `/api/weatherforecast` in the browser.
 - **Package versions are pinned** (no `*` ranges). Dependabot proposes NuGet updates weekly, except major versions of Microsoft.AspNetCore.* / EF Core, which follow the TargetFramework (11.x needs net11.0).
 - **Code analysis**: `.editorconfig` sets IDE0290, IDE0044, CA1873 and related rules to warning, and `EnforceCodeStyleInBuild` reports them in the build. Fix new warnings; don't suppress them. For example, wrap `logger.Log*` calls whose arguments do work in `if (logger.IsEnabled(...))` (CA1873), and prefer primary constructors (IDE0290). EF Core migrations are marked as generated code.
+- **Code style** (also warnings in `.editorconfig`): block-scoped namespaces (`namespace SampleApp.X { ... }`, IDE0160); block bodies for methods (`{ return ...; }`, not `=>`, IDE0022); no `=>` properties (IDE0025). A computed value is a method (`ShowRequestId()`, `RunCount()`), called with `()` in `.cshtml` too. Keep a property only where it must be one, without `=>` or `get { return }`: `WeatherForecast.TemperatureF` is set by the `TemperatureC` setter so it stays in the API JSON, and the `DbSet`s are `{ get; set; } = null!;` for EF Core. Properties initialized with `=` stay as they are. Lambdas still use `=>`.
 - **Libraries in `wwwroot/lib`**: the layout and `_ValidationScriptsPartial` load the non-minified files in Development and the `.min` files otherwise (`<environment>` tag helpers).
 
 ## Configuration
@@ -49,6 +50,6 @@ CI (`.github/workflows/build.yml`) restores, builds (Release) and tests `SampleA
 
 - The gRPC C# namespace is `SampleApp.Greet` (`option csharp_namespace` in `Protos/greet.proto`). Don't use `SampleApp.Grpc`: inside `SampleApp` it would shadow `Grpc.Core`.
 - `greet.proto` uses `GrpcServices="Both"` because the Greeter page needs the client. If VS Code reports CS0426/CS8795 for generated code while `dotnet build` succeeds, the C# extension is stale. Restart the language server or reload the window.
-- `InterceptorsNamespaces` in the csproj is needed for the minimal API source generator (otherwise CS9137 appears in VS Code).
+- `InterceptorsNamespaces` in the csproj lists the namespaces of the minimal API generator and the configuration binding generator (`BindingExtensions.g.cs`). If VS Code reports CS9137 for another generated file, add the namespace named in the message there.
 - In this Codespace, `origin` is the user's fork (`sakecrystal/dotnet-codespaces`) and `upstream` is `github/dotnet-codespaces`. Push only to `origin`, and only when asked.
 - `vscode-local-extensions/` holds local VS Code extensions (vsix + unpacked). `install.sh` runs from the devcontainer's `postAttachCommand`. These aren't app code.

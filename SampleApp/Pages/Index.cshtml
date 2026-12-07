@@ -50,9 +50,9 @@
                     <dt class="col-5">Started</dt>
                     <dd class="col-7">@Model.AppStartedAt.ToString("yyyy-MM-dd HH:mm:ss zzz")</dd>
                     <dt class="col-5">Environment</dt>
-                    <dd class="col-7">@Model.EnvironmentName</dd>
+                    <dd class="col-7">@Model.EnvironmentName()</dd>
                     <dt class="col-5">Runtime</dt>
-                    <dd class="col-7">@Model.Runtime</dd>
+                    <dd class="col-7">@Model.Runtime()</dd>
                 </dl>
             </div>
         </div>
@@ -64,9 +64,9 @@
                 <h2 class="h5 card-title"><a asp-page="/Worker">Background worker</a></h2>
                 <dl class="row mb-0">
                     <dt class="col-5">Runs so far</dt>
-                    <dd class="col-7">@Model.Worker.RunCount</dd>
+                    <dd class="col-7">@Model.Worker().RunCount()</dd>
                     <dt class="col-5">Last run</dt>
-                    <dd class="col-7">@(Model.Worker.LastRunAt?.ToString("yyyy-MM-dd HH:mm:ss zzz") ?? "Not run yet")</dd>
+                    <dd class="col-7">@(Model.Worker().LastRunAt()?.ToString("yyyy-MM-dd HH:mm:ss zzz") ?? "Not run yet")</dd>
                 </dl>
             </div>
         </div>

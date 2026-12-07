@@ -4,45 +4,55 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using SampleApp.Data;
 using SampleApp.Services;
 
-namespace SampleApp.Pages;
-
-/// <summary>Home: a dashboard of live values from this app (no fixed or made-up data).</summary>
-public class IndexModel(
-    OpenMeteoWeatherService weather,
-    ApplicationDbContext db,
-    WorkerStatus workerStatus,
-    IWebHostEnvironment environment) : PageModel
+namespace SampleApp.Pages
 {
-    /// <summary>Today's forecast for the configured location, or null if Open-Meteo is unavailable.</summary>
-    public WeatherForecast? Today { get; private set; }
-
-    public string? WeatherLocation { get; private set; }
-
-    public DatabaseCounts Counts { get; private set; } = new(0, 0, 0);
-
-    public WorkerStatus Worker => workerStatus;
-
-    public DateTimeOffset AppStartedAt { get; } = new(Process.GetCurrentProcess().StartTime);
-
-    public string EnvironmentName => environment.EnvironmentName;
-
-    public string Runtime => RuntimeInformation.FrameworkDescription;
-
-    public async Task OnGetAsync()
+    /// <summary>Home: a dashboard of live values from this app (no fixed or made-up data).</summary>
+    public class IndexModel(
+        OpenMeteoWeatherService weather,
+        ApplicationDbContext db,
+        WorkerStatus workerStatus,
+        IWebHostEnvironment environment) : PageModel
     {
-        var cancellationToken = HttpContext.RequestAborted;
+        /// <summary>Today's forecast for the configured location, or null if Open-Meteo is unavailable.</summary>
+        public WeatherForecast? Today { get; private set; }
 
-        Counts = await DatabaseCounts.ReadAsync(db, cancellationToken);
+        public string? WeatherLocation { get; private set; }
 
-        try
+        public DatabaseCounts Counts { get; private set; } = new(0, 0, 0);
+
+        public WorkerStatus Worker()
         {
-            var report = await weather.GetReportAsync(cancellationToken);
-            Today = report.Forecasts.FirstOrDefault();
-            WeatherLocation = report.Location;
+            return workerStatus;
         }
-        catch (WeatherUnavailableException)
+
+        public DateTimeOffset AppStartedAt { get; } = new(Process.GetCurrentProcess().StartTime);
+
+        public string EnvironmentName()
         {
-            // OpenMeteoWeatherService has already logged the cause; the page shows that the weather is unavailable.
+            return environment.EnvironmentName;
+        }
+
+        public string Runtime()
+        {
+            return RuntimeInformation.FrameworkDescription;
+        }
+
+        public async Task OnGetAsync()
+        {
+            var cancellationToken = HttpContext.RequestAborted;
+
+            Counts = await DatabaseCounts.ReadAsync(db, cancellationToken);
+
+            try
+            {
+                var report = await weather.GetReportAsync(cancellationToken);
+                Today = report.Forecasts.FirstOrDefault();
+                WeatherLocation = report.Location;
+            }
+            catch (WeatherUnavailableException)
+            {
+                // OpenMeteoWeatherService has already logged the cause; the page shows that the weather is unavailable.
+            }
         }
     }
 }

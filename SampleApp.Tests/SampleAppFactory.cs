@@ -5,54 +5,55 @@ using Microsoft.Extensions.DependencyInjection;
 using SampleApp.Greet;
 using SampleApp.Services;
 
-namespace SampleApp.Tests;
-
-/// <summary>
-/// Runs SampleApp in memory (TestServer) for the integration tests.
-/// - Uses a temporary SQLite database instead of SampleApp/app.db.
-/// - Sends the Greeter page's gRPC calls to the in-memory server, so no real ports (8080/8082) are needed.
-/// - Replaces Open-Meteo with <see cref="OpenMeteoStub"/>.
-/// </summary>
-public class SampleAppFactory : WebApplicationFactory<Program>
+namespace SampleApp.Tests
 {
-    private readonly string _databasePath =
-        Path.Combine(Path.GetTempPath(), $"sampleapp-tests-{Guid.NewGuid():N}.db");
-
-    public OpenMeteoStub OpenMeteo { get; }
-
-    public SampleAppFactory() : this(new OpenMeteoStub())
+    /// <summary>
+    /// Runs SampleApp in memory (TestServer) for the integration tests.
+    /// - Uses a temporary SQLite database instead of SampleApp/app.db.
+    /// - Sends the Greeter page's gRPC calls to the in-memory server, so no real ports (8080/8082) are needed.
+    /// - Replaces Open-Meteo with <see cref="OpenMeteoStub"/>.
+    /// </summary>
+    public class SampleAppFactory : WebApplicationFactory<Program>
     {
-    }
+        private readonly string _databasePath =
+            Path.Combine(Path.GetTempPath(), $"sampleapp-tests-{Guid.NewGuid():N}.db");
 
-    protected SampleAppFactory(OpenMeteoStub openMeteo)
-    {
-        OpenMeteo = openMeteo;
-    }
+        public OpenMeteoStub OpenMeteo { get; }
 
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
-    {
-        builder.UseEnvironment("Development");
-        builder.UseSetting("ConnectionStrings:DefaultConnection", $"DataSource={_databasePath}");
-
-        builder.ConfigureServices(services =>
+        public SampleAppFactory() : this(new OpenMeteoStub())
         {
-            services.AddHttpClient<OpenMeteoWeatherService>()
-                .ConfigurePrimaryHttpMessageHandler(() => OpenMeteo);
-            services.AddGrpcClient<Greeter.GreeterClient>()
-                .ConfigurePrimaryHttpMessageHandler(() => Server.CreateHandler());
-        });
-    }
+        }
 
-    protected override void Dispose(bool disposing)
-    {
-        base.Dispose(disposing);
-        if (disposing)
+        protected SampleAppFactory(OpenMeteoStub openMeteo)
         {
-            SqliteConnection.ClearAllPools();
-            File.Delete(_databasePath);
+            OpenMeteo = openMeteo;
+        }
+
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            builder.UseEnvironment("Development");
+            builder.UseSetting("ConnectionStrings:DefaultConnection", $"DataSource={_databasePath}");
+
+            builder.ConfigureServices(services =>
+            {
+                services.AddHttpClient<OpenMeteoWeatherService>()
+                    .ConfigurePrimaryHttpMessageHandler(() => OpenMeteo);
+                services.AddGrpcClient<Greeter.GreeterClient>()
+                    .ConfigurePrimaryHttpMessageHandler(() => Server.CreateHandler());
+            });
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
+            if (disposing)
+            {
+                SqliteConnection.ClearAllPools();
+                File.Delete(_databasePath);
+            }
         }
     }
-}
 
-/// <summary>The app with Open-Meteo returning errors.</summary>
-public sealed class WeatherUnavailableFactory() : SampleAppFactory(new OpenMeteoStub(fail: true));
+    /// <summary>The app with Open-Meteo returning errors.</summary>
+    public sealed class WeatherUnavailableFactory() : SampleAppFactory(new OpenMeteoStub(fail: true));
+}

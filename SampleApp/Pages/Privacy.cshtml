@@ -42,8 +42,8 @@
 <h2 class="h4 mt-4">Sent to other services</h2>
 <p>
     To show the weather, the app asks <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
-    for the forecast at the configured location: @Model.Weather.Location
-    (latitude @Model.Weather.Latitude, longitude @Model.Weather.Longitude).
+    for the forecast at the configured location: @Model.Weather().Location
+    (latitude @Model.Weather().Latitude, longitude @Model.Weather().Longitude).
     Only these coordinates are sent; nothing about you is included.
 </p>
 
