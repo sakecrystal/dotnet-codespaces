@@ -4,12 +4,12 @@ namespace SampleApp.Services;
 /// What the background <see cref="Worker"/> has done so far, shown on the Worker page.
 /// Registered as a singleton and shared between the worker and the page.
 /// </summary>
-public class WorkerStatus
+public class WorkerStatus(TimeProvider timeProvider)
 {
     private int _runCount;
     private long _lastRunTicks;
 
-    public DateTimeOffset StartedAt { get; } = DateTimeOffset.Now;
+    public DateTimeOffset StartedAt { get; } = timeProvider.GetLocalNow();
 
     public int RunCount => Volatile.Read(ref _runCount);
 

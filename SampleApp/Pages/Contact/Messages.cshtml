@@ -1,4 +1,4 @@
-@page "/Contact/Messages"
+@page
 @model ContactMessagesModel
 @{
     ViewData["Title"] = "Contact messages";
@@ -6,7 +6,7 @@
 
 <h1>Contact messages</h1>
 
-<p>Messages sent from the <a asp-page="/Contact">Contact</a> page and saved in the database:
+<p>Messages sent from the <a asp-page="/Contact/Index">Contact</a> page and saved in the database:
    @Model.TotalCount in total@(Model.TotalCount > Model.Messages.Count ? $", newest {Model.Messages.Count} shown" : "").</p>
 
 @if (Model.Messages.Count == 0)

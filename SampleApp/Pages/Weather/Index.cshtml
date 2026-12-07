@@ -1,4 +1,4 @@
-@page "/weather"
+@page
 @model WeatherModel
 @{
     ViewData["Title"] = "Weather forecast";
@@ -7,7 +7,7 @@
 <h1>Weather forecast</h1>
 
 <p>The real forecast from Open-Meteo, rendered on the server from <code>Services/OpenMeteoWeatherService.cs</code>.
-   The same data is available as JSON from the weather APIs; see <a asp-page="/WeatherApi">Weather APIs</a>.</p>
+   The same data is available as JSON from the weather APIs; see <a asp-page="/Weather/Api">Weather APIs</a>.</p>
 
 @if (Model.Report is null)
 {

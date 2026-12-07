@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace SampleApp.Pages;
+namespace SampleApp.Pages.Weather;
 
 /// <summary>
 /// Calls the two weather APIs from the browser (wwwroot/js/weather-api.js) and shows their JSON,

@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using SampleApp.Data;
 
-namespace SampleApp.Pages;
+namespace SampleApp.Pages.Contact;
 
 /// <summary>Lists the messages saved from the Contact page. They contain personal data, so sign-in is required.</summary>
 [Authorize]

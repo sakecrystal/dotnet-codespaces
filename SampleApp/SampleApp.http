@@ -5,7 +5,7 @@
 
 @host = http://localhost:8080
 
-### Weather forecast from Open-Meteo (minimal API, Startup/WeatherSetup.cs). 503 if Open-Meteo is unavailable.
+### Weather forecast from Open-Meteo (minimal API, Program.cs). 503 if Open-Meteo is unavailable.
 GET {{host}}/weatherforecast
 Accept: application/json
 

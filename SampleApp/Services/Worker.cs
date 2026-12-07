@@ -1,6 +1,7 @@
 namespace SampleApp.Services;
 
-public class Worker(ILogger<Worker> logger, WorkerStatus status) : BackgroundService
+/// <summary>Background service that runs every <see cref="Interval"/> and records each run in <see cref="WorkerStatus"/>.</summary>
+public class Worker(ILogger<Worker> logger, WorkerStatus status, TimeProvider timeProvider) : BackgroundService
 {
     public static readonly TimeSpan Interval = TimeSpan.FromMinutes(1);
 
@@ -8,14 +9,14 @@ public class Worker(ILogger<Worker> logger, WorkerStatus status) : BackgroundSer
     {
         while (!stoppingToken.IsCancellationRequested)
         {
-            var now = DateTimeOffset.Now;
+            var now = timeProvider.GetLocalNow();
             status.RecordRun(now);
 
             if (logger.IsEnabled(LogLevel.Information))
             {
-                logger.LogInformation("Worker running at: {time}", now);
+                logger.LogInformation("Worker running at: {Time}", now);
             }
-            await Task.Delay(Interval, stoppingToken);
+            await Task.Delay(Interval, timeProvider, stoppingToken);
         }
     }
 }

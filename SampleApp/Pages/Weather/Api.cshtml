@@ -1,4 +1,4 @@
-@page "/weather/api"
+@page
 @model WeatherApiModel
 @{
     ViewData["Title"] = "Weather APIs";
@@ -8,7 +8,7 @@
 
 <p>Two endpoints return the same real forecast from Open-Meteo as JSON. This page calls them from your browser
    with <code>fetch</code> (<code>wwwroot/js/weather-api.js</code>), like any API client would.
-   The <a asp-page="/Weather">Weather forecast</a> page shows the same data rendered on the server.</p>
+   The <a asp-page="/Weather/Index">Weather forecast</a> page shows the same data rendered on the server.</p>
 
 <div id="weather-api">
     <div class="btn-group mb-3" role="group" aria-label="Choose the API">

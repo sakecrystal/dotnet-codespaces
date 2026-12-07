@@ -7,7 +7,7 @@
 <h1>Contact</h1>
 
 <p>Send us a message. It is saved in the app's database; signed-in users can see the saved messages on
-   <a asp-page="/ContactMessages">Contact messages</a>.
+   <a asp-page="/Contact/Messages">Contact messages</a>.
    The form is checked in the browser with jQuery Validation, including the <code>maxWords</code> rule from
    <code>additional-methods.js</code>, and checked again on the server.</p>
 
@@ -49,12 +49,5 @@
     <environment exclude="Development">
         <script src="~/lib/jquery-validation/dist/additional-methods.min.js"></script>
     </environment>
-    <script>
-        // Connect [MaxWords] (data-val-maxwords-max) to the maxWords rule of additional-methods.js,
-        // then re-read the form so the new rule is applied.
-        $.validator.unobtrusive.adapters.addSingleVal("maxwords", "max", "maxWords");
-        const form = $("form");
-        form.removeData("validator").removeData("unobtrusiveValidation");
-        $.validator.unobtrusive.parse(form);
-    </script>
+    <script src="~/js/max-words.js" asp-append-version="true"></script>
 }

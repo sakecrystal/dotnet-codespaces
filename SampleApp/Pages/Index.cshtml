@@ -16,7 +16,7 @@
                     <p class="fs-4 mb-1">@today.Summary</p>
                     <p class="mb-1">High @today.TemperatureC.ToString("0.0") °C / Low @today.TemperatureMinC.ToString("0.0") °C</p>
                     <p class="mb-2">Chance of precipitation: @(today.PrecipitationProbability is { } p ? $"{p}%" : "-")</p>
-                    <a asp-page="/Weather">@today.Date.ToString("yyyy-MM-dd") · see the full forecast</a>
+                    <a asp-page="/Weather/Index">@today.Date.ToString("yyyy-MM-dd") · see the full forecast</a>
                 }
                 else
                 {
@@ -32,11 +32,11 @@
                 <h2 class="h5 card-title">In the database</h2>
                 <dl class="row mb-0">
                     <dt class="col-7">Registered users</dt>
-                    <dd class="col-5">@Model.UserCount</dd>
-                    <dt class="col-7"><a asp-page="/Contact">Contact messages</a></dt>
-                    <dd class="col-5">@Model.ContactMessageCount</dd>
+                    <dd class="col-5">@Model.Counts.Users</dd>
+                    <dt class="col-7"><a asp-page="/Contact/Index">Contact messages</a></dt>
+                    <dd class="col-5">@Model.Counts.ContactMessages</dd>
                     <dt class="col-7"><a asp-page="/Greeter">gRPC greetings</a></dt>
-                    <dd class="col-5">@Model.GreetingCount</dd>
+                    <dd class="col-5">@Model.Counts.Greetings</dd>
                 </dl>
             </div>
         </div>
@@ -79,8 +79,8 @@
     <div class="col-md-6 col-lg-4">
         <h3 class="h6 text-muted">Weather</h3>
         <ul class="list-unstyled">
-            <li><a asp-page="/Weather">Forecast</a> – the Open-Meteo forecast, rendered on the server</li>
-            <li><a asp-page="/WeatherApi">Weather APIs</a> – call <code>/weatherforecast</code> and <code>/api/weatherforecast</code> from the browser</li>
+            <li><a asp-page="/Weather/Index">Forecast</a> – the Open-Meteo forecast, rendered on the server</li>
+            <li><a asp-page="/Weather/Api">Weather APIs</a> – call <code>/weatherforecast</code> and <code>/api/weatherforecast</code> from the browser</li>
         </ul>
     </div>
     <div class="col-md-6 col-lg-4">
@@ -88,8 +88,8 @@
         <ul class="list-unstyled">
             <li><a asp-page="/Greeter">gRPC Greeter</a> – call the gRPC service</li>
             <li><a asp-page="/Worker">Worker</a> – background worker status</li>
-            <li><a asp-page="/Contact">Contact form</a> – send a message</li>
-            <li><a asp-page="/ContactMessages">Saved messages</a> – contact messages (sign-in required)</li>
+            <li><a asp-page="/Contact/Index">Contact form</a> – send a message</li>
+            <li><a asp-page="/Contact/Messages">Saved messages</a> – contact messages (sign-in required)</li>
         </ul>
     </div>
     <div class="col-md-6 col-lg-4">

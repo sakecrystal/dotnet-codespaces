@@ -22,19 +22,19 @@
             <td>User accounts (<a asp-area="Identity" asp-page="/Account/Register">Register</a>)</td>
             <td>Email address and a hashed password (the password itself is not stored)</td>
             <td>The account owner (<a asp-area="Identity" asp-page="/Account/Manage/Index">Manage account</a>)</td>
-            <td>@Model.UserCount</td>
+            <td>@Model.Counts.Users</td>
         </tr>
         <tr>
-            <td><a asp-page="/Contact">Contact</a> messages</td>
+            <td><a asp-page="/Contact/Index">Contact</a> messages</td>
             <td>Name, email address, message and the time it was sent</td>
-            <td>Signed-in users (<a asp-page="/ContactMessages">Contact messages</a>)</td>
-            <td>@Model.ContactMessageCount</td>
+            <td>Signed-in users (<a asp-page="/Contact/Messages">Contact messages</a>)</td>
+            <td>@Model.Counts.ContactMessages</td>
         </tr>
         <tr>
             <td><a asp-page="/Greeter">gRPC greetings</a></td>
             <td>The name entered and the time of the greeting</td>
             <td>Used only to count greetings per name</td>
-            <td>@Model.GreetingCount</td>
+            <td>@Model.Counts.Greetings</td>
         </tr>
     </tbody>
 </table>

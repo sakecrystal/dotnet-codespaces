@@ -19,16 +19,15 @@ Where you go from here is up to you!
 SampleApp.slnx              Solution (the app and its tests)
 SampleApp/
   SampleApp.csproj          The web project (namespace: SampleApp)
-  Program.cs                Startup: calls the Add*/Map* methods in Startup/
-  Startup/                  One file per feature: Identity, Weather (+OpenAPI/Scalar), Greeter (gRPC), Worker
-  Pages/                    Razor Pages: Index, Privacy, Weather, WeatherApi, Greeter, Worker, Contact, Error, Shared/
+  Program.cs                Startup: every service registration, the request pipeline and the endpoints
+  Pages/                    Razor Pages: Index, Privacy, Greeter, Worker, Error, Weather/ (Index, Api), Contact/ (Index, Messages), Shared/
   Controllers/Api/          Web API controller (/api/weatherforecast)
   Services/                 OpenMeteoWeatherService (+ WeatherOptions, WMO weather codes), gRPC GreeterService, background Worker + WorkerStatus
-  Data/                     WeatherForecast, HTTP client for the weather pages, ApplicationDbContext + EF Core migrations
+  Data/                     WeatherForecast/WeatherReport, ApplicationDbContext + DatabaseCounts + EF Core migrations
   Protos/                   gRPC contract (greet.proto)
   Validation/               Custom validation attributes (MaxWords)
   SampleApp.http            Sample HTTP requests for the APIs and pages
-  wwwroot/                  Static files
+  wwwroot/                  Static files (js/weather-api.js, js/max-words.js, lib/)
 SampleApp.Tests/            xUnit tests: unit tests and in-memory integration tests of every page and API
 vscode-local-extensions/    Local VS Code extensions (see below)
 ```
@@ -36,8 +35,8 @@ vscode-local-extensions/    Local VS Code extensions (see below)
 | URL | What it is |
 | --- | --- |
 | `/` | Home: live dashboard (today's weather, record counts, app and worker status) |
-| `/weather` | Weather forecast page, rendered on the server from Open-Meteo |
-| `/weather/api` | Page that calls `/weatherforecast` or `/api/weatherforecast` from the browser and shows the JSON |
+| `/Weather` | Weather forecast page, rendered on the server from Open-Meteo |
+| `/Weather/Api` | Page that calls `/weatherforecast` or `/api/weatherforecast` from the browser and shows the JSON |
 | `/Greeter` | Page that calls the gRPC Greeter service |
 | `/Worker` | Status of the background worker |
 | `/Contact` | Contact form (jQuery Validation + additional-methods.js, server-side checks); messages are saved |
@@ -51,7 +50,7 @@ vscode-local-extensions/    Local VS Code extensions (see below)
 
 ### Configuration
 
-Ports are set under `Kestrel:Endpoints`: 8080 for the web app, 8082 for gRPC. `SampleApp/appsettings.json` listens on all network interfaces (for containers and servers), and `appsettings.Development.json` limits this to `localhost` while developing. The Greeter page calls gRPC at `GRPC_URL` (default `http://localhost:8082`), so change it too if you change the gRPC port.
+Ports are set under `Kestrel:Endpoints`: 8080 for the web app, 8082 for gRPC. `SampleApp/appsettings.json` listens on all network interfaces (for containers and servers), and `appsettings.Development.json` limits this to `localhost` while developing. The Greeter page calls this app's own gRPC endpoint (`Kestrel:Endpoints:Grpc:Url`, with `*` replaced by `localhost`), so changing the port there is enough. Set `GRPC_URL` only to call a Greeter service somewhere else.
 
 The weather comes from the [Open-Meteo forecast API](https://open-meteo.com/en/docs) (free for non-commercial use, no API key, data under CC BY 4.0). The location and number of days are set in the `Weather` section of `SampleApp/appsettings.json` (`Location`, `Latitude`, `Longitude`, `TimeZone`, `Days`). Forecasts are cached for `CacheMinutes` (10). If Open-Meteo can't be reached, the APIs return 503 and the pages show an error; the app never shows made-up values.
 
@@ -94,7 +93,7 @@ You can also run this repository locally by following these instructions:
 
 ![Debug menu in VS Code showing the run configuration](images/RunAll.png)
 
-3. Open **/weather** to see the Weather page, or **/scalar** for Scalar. On Scalar, pick the weather API and click "Test Request" to call and test it.
+3. Open **/Weather** to see the Weather page, or **/scalar** for Scalar. On Scalar, pick the weather API and click "Test Request" to call and test it.
 
 ![A website showing weather (screenshot from an earlier version of the app)](images/BlazorApp.png)
 

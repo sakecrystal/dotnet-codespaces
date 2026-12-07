@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
 using SampleApp.Data;
 using SampleApp.Services;
 
@@ -12,19 +11,14 @@ public class IndexModel(
     OpenMeteoWeatherService weather,
     ApplicationDbContext db,
     WorkerStatus workerStatus,
-    IWebHostEnvironment environment,
-    ILogger<IndexModel> logger) : PageModel
+    IWebHostEnvironment environment) : PageModel
 {
     /// <summary>Today's forecast for the configured location, or null if Open-Meteo is unavailable.</summary>
     public WeatherForecast? Today { get; private set; }
 
     public string? WeatherLocation { get; private set; }
 
-    public int UserCount { get; private set; }
-
-    public int ContactMessageCount { get; private set; }
-
-    public int GreetingCount { get; private set; }
+    public DatabaseCounts Counts { get; private set; } = new(0, 0, 0);
 
     public WorkerStatus Worker => workerStatus;
 
@@ -38,9 +32,7 @@ public class IndexModel(
     {
         var cancellationToken = HttpContext.RequestAborted;
 
-        UserCount = await db.Users.CountAsync(cancellationToken);
-        ContactMessageCount = await db.ContactMessages.CountAsync(cancellationToken);
-        GreetingCount = await db.Greetings.CountAsync(cancellationToken);
+        Counts = await DatabaseCounts.ReadAsync(db, cancellationToken);
 
         try
         {
@@ -48,9 +40,9 @@ public class IndexModel(
             Today = report.Forecasts.FirstOrDefault();
             WeatherLocation = report.Location;
         }
-        catch (WeatherUnavailableException ex)
+        catch (WeatherUnavailableException)
         {
-            logger.LogWarning(ex, "Weather is unavailable for the home page");
+            // OpenMeteoWeatherService has already logged the cause; the page shows that the weather is unavailable.
         }
     }
 }

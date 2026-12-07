@@ -116,13 +116,25 @@ public class PageAndApiTests(SampleAppFactory factory) : IClassFixture<SampleApp
         Assert.Equal(0, CountOccurrences(html, "<tr>") - 1);   // only the header row until the script runs
     }
 
-    [Fact]
-    public async Task Weather_api_page_script_is_served()
+    [Theory]
+    [InlineData("/js/weather-api.js", "fetch(url")]
+    [InlineData("/js/max-words.js", "addSingleVal(\"maxwords\"")]
+    public async Task Page_scripts_are_served(string url, string expected)
     {
-        var response = await factory.CreateClient().GetAsync("/js/weather-api.js");
+        var response = await factory.CreateClient().GetAsync(url);
 
         response.EnsureSuccessStatusCode();
-        Assert.Contains("fetch(url", await response.Content.ReadAsStringAsync());
+        Assert.Contains(expected, await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Error_page_is_written_for_users()
+    {
+        var html = await factory.CreateClient().GetStringAsync("/Error");
+
+        Assert.Contains("Something went wrong", html);
+        Assert.Contains("request ID", html);
+        Assert.DoesNotContain("ASPNETCORE_ENVIRONMENT", html);
     }
 
     [Fact]
@@ -213,12 +225,14 @@ public class PageAndApiTests(SampleAppFactory factory) : IClassFixture<SampleApp
     }
 
     [Fact]
-    public async Task Contact_page_loads_additional_methods_js()
+    public async Task Contact_page_loads_the_max_words_validation()
     {
         var html = await factory.CreateClient().GetStringAsync("/Contact");
 
         Assert.Contains("additional-methods", html);
         Assert.Contains("data-val-maxwords-max=\"100\"", html);
+        Assert.Contains("/js/max-words", html);
+        Assert.DoesNotContain("<script>", html);   // no inline scripts
     }
 
     [Fact]

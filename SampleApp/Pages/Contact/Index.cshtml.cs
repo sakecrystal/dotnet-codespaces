@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using SampleApp.Data;
 using SampleApp.Validation;
 
-namespace SampleApp.Pages;
+namespace SampleApp.Pages.Contact;
 
 public class ContactModel(ApplicationDbContext db, TimeProvider timeProvider, ILogger<ContactModel> logger) : PageModel
 {

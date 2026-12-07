@@ -36,8 +36,16 @@ dotnet_diagnostic.IDE0303.severity = warning
 dotnet_diagnostic.IDE0305.severity = warning
 # IDE0090: Simplify 'new' expression
 dotnet_diagnostic.IDE0090.severity = warning
+# CA1727: Use PascalCase for named placeholders in log messages ({Time}, not {time})
+dotnet_diagnostic.CA1727.severity = warning
 # CA1848: Use LoggerMessage delegates (related to CA1873; enable if you want it)
 # dotnet_diagnostic.CA1848.severity = warning
+
+# ---- Source generator suggestions (SYSLIB, "suggestion" by default, so not in Problems) ----
+# SYSLIB1045: Use [GeneratedRegex] to build the regex at compile time
+dotnet_diagnostic.SYSLIB1045.severity = warning
+# SYSLIB1054: Use [LibraryImport] instead of [DllImport]
+dotnet_diagnostic.SYSLIB1054.severity = warning
 
 # EF Core migrations are generated code: don't analyze them.
 [SampleApp/Data/Migrations/**.cs]

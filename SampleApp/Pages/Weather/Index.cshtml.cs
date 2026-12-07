@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using SampleApp.Data;
 using SampleApp.Services;
 
-namespace SampleApp.Pages;
+namespace SampleApp.Pages.Weather;
 
 /// <summary>Shows the forecast rendered on the server, straight from <see cref="OpenMeteoWeatherService"/>.</summary>
 public class WeatherModel(OpenMeteoWeatherService weather) : PageModel
