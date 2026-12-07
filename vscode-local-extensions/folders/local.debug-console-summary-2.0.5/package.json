@@ -1,0 +1,161 @@
+{
+	"name": "debug-console-summary",
+	"displayName": "Debug Console Summary (local)",
+	"description": "デバッグ コンソールに出力された内容を記録し、デバッグ終了時 (■ 停止ボタンでも) に「エラー / 警告 / 例外 / 情報」→「種類」と「モジュール・シンボルの状態」で分類したまとめを出力します。種類はプロジェクトごとに設定で追加できます。",
+	"version": "2.0.5",
+	"publisher": "local",
+	"license": "UNLICENSED",
+	"private": true,
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"categories": [
+		"Debuggers"
+	],
+	"activationEvents": [
+		"onDebug",
+		"onStartupFinished"
+	],
+	"main": "./extension.js",
+	"contributes": {
+		"commands": [
+			{
+				"command": "debugConsoleSummary.show",
+				"title": "ここまでのデバッグ出力のまとめを表示",
+				"category": "Debug Console Summary",
+				"icon": "$(list-tree)"
+			},
+			{
+				"command": "debugConsoleSummary.showLast",
+				"title": "直前のデバッグのまとめを表示",
+				"category": "Debug Console Summary"
+			},
+			{
+				"command": "debugConsoleSummary.clear",
+				"title": "記録したデバッグ出力をクリア",
+				"category": "Debug Console Summary"
+			}
+		],
+		"menus": {
+			"view/title": [
+				{
+					"command": "debugConsoleSummary.show",
+					"when": "view == workbench.panel.repl",
+					"group": "navigation"
+				}
+			]
+		},
+		"configuration": {
+			"title": "Debug Console Summary",
+			"properties": {
+				"debugConsoleSummary.enabled": {
+					"type": "boolean",
+					"default": true,
+					"description": "デバッグ終了時に、デバッグ コンソールの内容を分類したまとめを出力します。"
+				},
+				"debugConsoleSummary.debugTypes": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"default": [
+						"*"
+					],
+					"description": "対象にするデバッグの種類 (launch.json の type)。\"*\" はすべて。例: [\"coreclr\", \"node\", \"python\"]"
+				},
+				"debugConsoleSummary.writeToDebugConsole": {
+					"type": "boolean",
+					"default": true,
+					"description": "まとめをデバッグ コンソールの最後に出力します (出力パネル「デバッグ出力のまとめ」には常に出力します)。"
+				},
+				"debugConsoleSummary.customKinds": {
+					"type": "array",
+					"default": [],
+					"markdownDescription": "プロジェクト固有の種類のルール (既定のルールより先に判定)。`source` はログの出力元 (カテゴリ名・例外の型) に、`text` は本文に当てる正規表現です。`pattern` は両方に使う簡易指定です。\n\n例: `[{ \"label\": \"ダッシュボード\", \"source\": \"DashboardService|AlertSettings\", \"text\": \"アラート\" }]`",
+					"items": {
+						"type": "object",
+						"required": [
+							"label"
+						],
+						"properties": {
+							"label": {
+								"type": "string",
+								"description": "種類の表示名"
+							},
+							"source": {
+								"type": "string",
+								"description": "出力元 (ログのカテゴリ・例外の型) に当てる正規表現"
+							},
+							"text": {
+								"type": "string",
+								"description": "本文に当てる正規表現"
+							},
+							"pattern": {
+								"type": "string",
+								"description": "出力元と本文の両方に当てる正規表現"
+							},
+							"flags": {
+								"type": "string",
+								"default": "i",
+								"description": "正規表現のフラグ"
+							}
+						}
+					}
+				},
+				"debugConsoleSummary.stripPatterns": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					},
+					"default": [],
+					"markdownDescription": "種類を判定する前に取り除く正規表現。アプリの名前空間に含まれる単語での誤判定を防ぎます (例: アプリ名が `MyLoginApp` のとき `MyLoginApp\\\\.`)。"
+				},
+				"debugConsoleSummary.useDefaultKinds": {
+					"type": "boolean",
+					"default": true,
+					"description": "既定の種類のルール (起動・停止 / ログイン・認証 / SQL・データベース / AI / 外部通信 / 画面・API) を使います。"
+				},
+				"debugConsoleSummary.maxMessageLength": {
+					"type": "number",
+					"default": 200,
+					"description": "1 件のメッセージを表示する最大文字数。"
+				},
+				"debugConsoleSummary.maxLinesPerGroup": {
+					"type": "number",
+					"default": 30,
+					"description": "1 つの種類あたりに表示する最大行数。"
+				},
+				"debugConsoleSummary.maxModuleNames": {
+					"type": "number",
+					"default": 40,
+					"description": "モジュール・シンボルの状態ごとに表示するモジュール名の最大数 (0 ですべて)。"
+				},
+				"debugConsoleSummary.suppressModuleNotices": {
+					"type": "boolean",
+					"default": true,
+					"description": "問題のないモジュール・シンボルの通知 (シンボルが読み込まれた・スキップした・シンボルなしでビルドされた・シンボルの表示なし) をまとめに表示しません。シンボルを読み込めなかったモジュールは常に表示します。false で抑制を無効にし、すべて表示します。"
+				},
+				"debugConsoleSummary.saveToFile": {
+					"type": "boolean",
+					"default": false,
+					"description": "まとめとデバッグ コンソールの全出力をファイルにも保存します。"
+				},
+				"debugConsoleSummary.saveFolder": {
+					"type": "string",
+					"default": "${workspaceFolder}/.vscode/debug-logs",
+					"description": "ファイルの保存先 (${workspaceFolder} が使えます。相対パスはワークスペース フォルダーから)。"
+				},
+				"debugConsoleSummary.keepFiles": {
+					"type": "number",
+					"default": 20,
+					"description": "保存するデバッグの回数 (古いものから削除)。"
+				}
+			}
+		}
+	},
+	"__metadata": {
+		"installedTimestamp": 1795152158763,
+		"targetPlatform": "undefined",
+		"size": 51460
+	}
+}

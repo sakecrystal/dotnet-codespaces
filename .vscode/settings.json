@@ -1,3 +1,19 @@
 {
-    "dotnet.defaultSolution": "SampleApp/SampleApp.sln"
+    "dotnet.defaultSolution": "SampleApp.slnx",
+
+    // Debug Console Summary (vscode-local-extensions)
+    // Strip the app namespace first so words in "SampleApp." don't affect the classification.
+    "debugConsoleSummary.stripPatterns": ["SampleApp\\."],
+    "debugConsoleSummary.customKinds": [
+        { "label": "gRPC", "source": "Grpc|GreeterService" },
+        { "label": "バックグラウンド処理", "source": "Services\\.Worker", "text": "Worker running" }
+    ],
+
+    // Explorer Name Colors (vscode-local-extensions): also color .razor files
+    "explorerNameColors.rules": [
+        { "suffix": ".cshtml",    "color": "explorerNameColors.cshtml" },
+        { "suffix": ".cshtml.cs", "color": "explorerNameColors.cshtmlCs" },
+        { "suffix": ".cs",        "color": "explorerNameColors.cs" },
+        { "suffix": ".razor",     "color": "explorerNameColors.cshtml", "badge": "R" }
+    ]
 }

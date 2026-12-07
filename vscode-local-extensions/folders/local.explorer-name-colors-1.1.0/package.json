@@ -1,0 +1,130 @@
+{
+	"name": "explorer-name-colors",
+	"displayName": "Explorer Name Colors (local)",
+	"description": "エクスプローラーのファイル名を、ファイル名の末尾 (.cshtml / .cshtml.cs / .cs など) ごとに色分けします。エクスプローラーに保存ボタンも追加します。",
+	"version": "1.1.0",
+	"publisher": "local",
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"activationEvents": [
+		"onStartupFinished"
+	],
+	"main": "./extension.js",
+	"contributes": {
+		"commands": [
+			{
+				"command": "explorerNameColors.save",
+				"title": "編集しているファイルを保存 (Ctrl+S)",
+				"icon": "$(save)"
+			},
+			{
+				"command": "explorerNameColors.saveAll",
+				"title": "開いているファイルをすべて保存 (Ctrl+Shift+S)",
+				"icon": "$(save-all)"
+			}
+		],
+		"menus": {
+			"view/title": [
+				{
+					"command": "explorerNameColors.save",
+					"when": "view == workbench.explorer.fileView",
+					"group": "navigation@0"
+				},
+				{
+					"command": "explorerNameColors.saveAll",
+					"when": "view == workbench.explorer.fileView",
+					"group": "navigation@1"
+				}
+			]
+		},
+		"keybindings": [
+			{
+				"key": "ctrl+shift+s",
+				"mac": "cmd+shift+s",
+				"command": "workbench.action.files.saveAll"
+			}
+		],
+		"colors": [
+			{
+				"id": "explorerNameColors.cshtml",
+				"description": ".cshtml のファイル名の色",
+				"defaults": {
+					"dark": "#FFA726",
+					"light": "#E65100",
+					"highContrast": "#FFA726",
+					"highContrastLight": "#E65100"
+				}
+			},
+			{
+				"id": "explorerNameColors.cshtmlCs",
+				"description": ".cshtml.cs のファイル名の色",
+				"defaults": {
+					"dark": "#CE93D8",
+					"light": "#8E24AA",
+					"highContrast": "#CE93D8",
+					"highContrastLight": "#8E24AA"
+				}
+			},
+			{
+				"id": "explorerNameColors.cs",
+				"description": ".cs のファイル名の色",
+				"defaults": {
+					"dark": "#81C784",
+					"light": "#2E7D32",
+					"highContrast": "#81C784",
+					"highContrastLight": "#2E7D32"
+				}
+			}
+		],
+		"configuration": {
+			"title": "Explorer Name Colors",
+			"properties": {
+				"explorerNameColors.rules": {
+					"type": "array",
+					"description": "ファイル名の末尾と色IDの対応。長い末尾が優先されます。色そのものは workbench.colorCustomizations で変更できます。",
+					"items": {
+						"type": "object",
+						"properties": {
+							"suffix": {
+								"type": "string",
+								"description": "ファイル名の末尾 (例: .cshtml.cs)"
+							},
+							"color": {
+								"type": "string",
+								"description": "色ID (例: explorerNameColors.cshtmlCs)"
+							},
+							"badge": {
+								"type": "string",
+								"description": "任意: 右側に出す2文字以内のバッジ"
+							}
+						},
+						"required": [
+							"suffix",
+							"color"
+						]
+					},
+					"default": [
+						{
+							"suffix": ".cshtml",
+							"color": "explorerNameColors.cshtml"
+						},
+						{
+							"suffix": ".cshtml.cs",
+							"color": "explorerNameColors.cshtmlCs"
+						},
+						{
+							"suffix": ".cs",
+							"color": "explorerNameColors.cs"
+						}
+					]
+				}
+			}
+		}
+	},
+	"__metadata": {
+		"installedTimestamp": 1795065599532,
+		"targetPlatform": "undefined",
+		"size": 8762
+	}
+}

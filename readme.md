@@ -2,9 +2,48 @@
 
 Want to try out C# for web development? 
 
-This repo builds a Weather API, OpenAPI integration to test with [Scalar](https://learn.microsoft.com/aspnet/core/fundamentals/openapi/using-openapi-documents?view=aspnetcore-10.0#use-scalar-for-interactive-api-documentation), and displays the data in a web application using Blazor (.NET/C#).
+This repo builds a single ASP.NET Core app that combines a Weather API, OpenAPI integration to test with [Scalar](https://learn.microsoft.com/aspnet/core/fundamentals/openapi/using-openapi-documents?view=aspnetcore-10.0#use-scalar-for-interactive-api-documentation), a Blazor page that displays the data, and MVC pages (.NET/C#).
 
-We've given you both a frontend and backend to play around with and where you go from here is up to you!
+Where you go from here is up to you!
+
+### Project layout
+
+```
+SampleApp.slnx            Solution
+SampleApp/
+  SampleApp.csproj        The one web project (namespace: SampleApp)
+  Program.cs              Startup: MVC, Blazor Server, Weather API, OpenAPI/Scalar, gRPC, Identity, background worker
+  Controllers/, Views/, Models/   MVC (Home, Privacy)
+  Controllers/Api/        Web API controller (/api/weatherforecast)
+  Pages/, Shared/, App.razor      Blazor Server (/weather)
+  Areas/Identity/         Identity UI (login/registration) layout
+  Data/                   WeatherForecast, Blazor HTTP client, ApplicationDbContext + EF Core migrations
+  Protos/, Services/      gRPC Greeter service, background Worker
+  wwwroot/                Static files
+```
+
+| URL | What it is |
+| --- | --- |
+| `/` | MVC home page |
+| `/weather` | Blazor page that calls the Weather API |
+| `/weatherforecast` | Weather API, minimal API (JSON) |
+| `/api/weatherforecast` | Weather API, controller (JSON) |
+| `/Identity/Account/Register`, `/Identity/Account/Login` | User registration and login (also linked from the MVC header) |
+| `/scalar` | Scalar API UI (Development only) |
+| `/openapi/v1.json` | OpenAPI document (Development only) |
+| `http://localhost:8082` `greet.Greeter/SayHello` | gRPC service (HTTP/2 only) |
+
+Ports are set under `Kestrel:Endpoints` in `SampleApp/appsettings.json`: 8080 for the web app, 8082 for gRPC. The Blazor page calls the API at `WEATHER_URL` (default `http://localhost:8080`), so change it too if you change the web port.
+
+Identity stores users in SQLite (`SampleApp/app.db`). In Development, the database is created by EF Core migrations on startup, and it is git-ignored. No email sender is configured, so after registering, use the "Click here to confirm your account" link on the confirmation page.
+
+A background worker (`Services/Worker.cs`) writes a log line every minute.
+
+### Local VS Code extensions
+
+`vscode-local-extensions/` contains three VS Code extensions that are not on the Marketplace: Debug Console Summary, Explorer Name Colors and VSIX Viewer. In a Codespace or Dev Container, they are installed when VS Code attaches (`postAttachCommand` runs `vscode-local-extensions/install.sh`). Reload the window once to activate them. On Windows, run `vscode-local-extensions/install.cmd`. Their project-specific settings are in `.vscode/settings.json`.
+
+From a terminal, run it with `dotnet run --project SampleApp`.
 
 Everything you do here is contained within this one codespace. There is no repository on GitHub yet. If and when you’re ready you can click "Publish Branch" and we’ll create your repository and push up your project. If you were just exploring then and have no further need for this code then you can simply delete your codespace and it's gone forever.
 
@@ -20,11 +59,11 @@ You can also run this repository locally by following these instructions:
 ## Getting started
 
 1. **📤 One-click setup**: [Open a new Codespace](https://codespaces.new/github/dotnet-codespaces), giving you a fully configured cloud developer environment.
-2. **▶️ Run all, one-click again**: Use VS Code's built-in *Run* command and open the forwarded ports *8080* and *8081* in your browser. 
+2. **▶️ Run, one-click again**: Use VS Code's built-in *Run* command with the **SampleApp** configuration and open the forwarded port *8080* in your browser.
 
-![Debug menu in VS Code showing Run All](images/RunAll.png)
+![Debug menu in VS Code showing the run configuration](images/RunAll.png)
 
-3. The Blazor web app and Scalar can be open by heading to **/scalar** in your browser. On Scalar, head to the backend API and click "Test Request" to call and test the API. 
+3. Open **/weather** to see the Blazor page, or **/scalar** for Scalar. On Scalar, pick the weather API and click "Test Request" to call and test it.
 
 ![A website showing weather](images/BlazorApp.png)
 
@@ -33,9 +72,9 @@ You can also run this repository locally by following these instructions:
 
 4. **🔄 Iterate quickly:** Codespaces updates the server on each save, and VS Code's debugger lets you dig into the code execution.
 
-5. To stop running, return to VS Code, and click Stop twice in the debug toolbar. 
+5. To stop running, return to VS Code, and click Stop in the debug toolbar.
 
-![VS Code stop debuggin on both backend and frontend](images/StopRun.png)
+![VS Code stop debugging](images/StopRun.png)
 
 
 ## Contributing

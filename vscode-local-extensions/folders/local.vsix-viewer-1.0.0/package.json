@@ -1,0 +1,33 @@
+{
+  "name": "vsix-viewer",
+  "displayName": "VSIX Viewer (local)",
+  "description": ".vsix ファイルを開くと、拡張機能の情報と中のファイル一覧を表示する。16 進数表示にも切り替えられる。",
+  "publisher": "local",
+  "version": "1.0.0",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": ["Other"],
+  "main": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "vsixViewer.preview",
+        "displayName": "VSIX の中身",
+        "selector": [
+          { "filenamePattern": "*.vsix" }
+        ],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      {
+        "command": "vsixViewer.openAsHex",
+        "title": "16 進数で開く",
+        "category": "VSIX Viewer"
+      }
+    ]
+  }
+}

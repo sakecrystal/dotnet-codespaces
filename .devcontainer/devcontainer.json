@@ -31,9 +31,10 @@
     },
     "forwardPorts": [
         8080,
-        8081
+        8082
     ],
-    "postCreateCommand": "dotnet new install Aspire.ProjectTemplates && cd ./SampleApp && dotnet restore",
+    "postCreateCommand": "dotnet new install Aspire.ProjectTemplates && dotnet restore SampleApp.slnx",
+    "postAttachCommand": "bash vscode-local-extensions/install.sh || true",
     "hostRequirements": {
         "memory": "8gb",
         "cpus": 4
@@ -43,12 +44,12 @@
         "TARGET": "net10.0"
     },
     "portsAttributes": {
-        "8080": {
-            "label": "Weather API",
-            "onAutoForward": "notify"
+        "8082": {
+            "label": "SampleApp gRPC (HTTP/2)",
+            "onAutoForward": "silent"
         },
-        "8081": {
-            "label": "Weather Front End",
+        "8080": {
+            "label": "SampleApp",
             "onAutoForward": "notify"
         }
     }

@@ -1,4 +1,4 @@
-name: Build Backend and Frontend
+name: Build SampleApp
 
 on:
   pull_request:
@@ -17,8 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         project:
-          - SampleApp/BackEnd/BackEnd.csproj
-          - SampleApp/FrontEnd/FrontEnd.csproj
+          - SampleApp/SampleApp.csproj
 
     steps:
       - name: Checkout repository
