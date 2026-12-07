@@ -33,7 +33,17 @@ public partial class Program
         // gRPC (Protos/greet.proto, Services/GreeterService.cs)
         builder.Services.AddGrpc();
 
-        // Background worker (Services/Worker.cs)
+        // gRPC client used by the Greeter page (Pages/Greeter.cshtml) to call the service above.
+        builder.Services.AddGrpcClient<SampleApp.Greet.Greeter.GreeterClient>(o =>
+        {
+            var url = builder.Configuration["GRPC_URL"]
+                ?? throw new InvalidOperationException("GRPC_URL is not set");
+
+            o.Address = new(url);
+        });
+
+        // Background worker (Services/Worker.cs); its status is shown on the Worker page.
+        builder.Services.AddSingleton<WorkerStatus>();
         builder.Services.AddHostedService<Worker>();
 
         // Client used by the Weather page (Pages/Weather.cshtml) to call the weather API below.

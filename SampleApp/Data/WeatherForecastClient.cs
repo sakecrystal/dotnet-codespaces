@@ -1,16 +1,16 @@
 namespace SampleApp.Data;
 
-public class WeatherForecastClient
+public class WeatherForecastClient(HttpClient httpClient)
 {
-    private HttpClient _httpClient;
-    private ILogger<WeatherForecastClient> _logger;
-
-    public WeatherForecastClient(HttpClient httpClient, ILogger<WeatherForecastClient> logger)
+    /// <summary>Calls the minimal API (/weatherforecast).</summary>
+    public async Task<WeatherForecast[]> GetForecastAsync(DateTime? startDate)
     {
-        _httpClient = httpClient;
-        _logger = logger;
+        return await httpClient.GetFromJsonAsync<WeatherForecast[]>($"WeatherForecast?startDate={startDate}") ?? [];
     }
 
-    public async Task<WeatherForecast[]> GetForecastAsync(DateTime? startDate)
-        => await _httpClient.GetFromJsonAsync<WeatherForecast[]>($"WeatherForecast?startDate={startDate}") ?? [];
+    /// <summary>Calls the API controller (/api/weatherforecast, Controllers/Api/WeatherForecastController.cs).</summary>
+    public async Task<WeatherForecast[]> GetForecastFromControllerAsync()
+    {
+        return await httpClient.GetFromJsonAsync<WeatherForecast[]>("api/weatherforecast") ?? [];
+    }
 }

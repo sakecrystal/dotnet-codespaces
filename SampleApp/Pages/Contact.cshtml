@@ -1,0 +1,59 @@
+@page
+@model ContactModel
+@{
+    ViewData["Title"] = "Contact";
+}
+
+<h1>Contact</h1>
+
+<p>Send us a message. The form is checked in the browser with jQuery Validation,
+   including the <code>maxWords</code> rule from <code>additional-methods.js</code>,
+   and checked again on the server.</p>
+
+@if (Model.SentMessage is not null)
+{
+    <div class="alert alert-success" role="status">@Model.SentMessage</div>
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <div class="form-floating mb-3">
+                <input asp-for="Input.Name" class="form-control" placeholder="Name" autocomplete="name" />
+                <label asp-for="Input.Name"></label>
+                <span asp-validation-for="Input.Name" class="text-danger"></span>
+            </div>
+            <div class="form-floating mb-3">
+                <input asp-for="Input.Email" class="form-control" placeholder="name@example.com" autocomplete="email" />
+                <label asp-for="Input.Email"></label>
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.Message" class="form-label"></label>
+                <textarea asp-for="Input.Message" class="form-control" rows="6"></textarea>
+                <div class="form-text">Up to @Model.MaxMessageWords words.</div>
+                <span asp-validation-for="Input.Message" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Send</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <environment include="Development">
+        <script src="~/lib/jquery-validation/dist/additional-methods.js"></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="~/lib/jquery-validation/dist/additional-methods.min.js"></script>
+    </environment>
+    <script>
+        // Connect [MaxWords] (data-val-maxwords-max) to the maxWords rule of additional-methods.js,
+        // then re-read the form so the new rule is applied.
+        $.validator.unobtrusive.adapters.addSingleVal("maxwords", "max", "maxWords");
+        const form = $("form");
+        form.removeData("validator").removeData("unobtrusiveValidation");
+        $.validator.unobtrusive.parse(form);
+    </script>
+}

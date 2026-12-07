@@ -1,0 +1,44 @@
+# Code analysis settings shown in VS Code's Problems panel and reported by `dotnet build`.
+# Severity: error | warning | suggestion | silent | none
+root = true
+
+[*]
+indent_style = space
+insert_final_newline = true
+
+[*.cs]
+indent_size = 4
+
+# ---- Requested rules -------------------------------------------------------
+# IDE0290: Use primary constructor
+dotnet_diagnostic.IDE0290.severity = warning
+# IDE0044: Make field readonly
+dotnet_diagnostic.IDE0044.severity = warning
+# CA1873: Avoid potentially expensive logging
+dotnet_diagnostic.CA1873.severity = warning
+
+# ---- Related rules (unused / simplifiable code) ----------------------------
+# IDE0005: Remove unnecessary using directives
+dotnet_diagnostic.IDE0005.severity = warning
+# IDE0051: Remove unused private member
+dotnet_diagnostic.IDE0051.severity = warning
+# IDE0052: Remove unread private member
+dotnet_diagnostic.IDE0052.severity = warning
+# IDE0059: Unnecessary assignment of a value
+dotnet_diagnostic.IDE0059.severity = warning
+# IDE0060: Remove unused parameter
+dotnet_diagnostic.IDE0060.severity = warning
+# IDE0028 / IDE0300-IDE0305: Use collection expressions
+dotnet_diagnostic.IDE0028.severity = warning
+dotnet_diagnostic.IDE0300.severity = warning
+dotnet_diagnostic.IDE0301.severity = warning
+dotnet_diagnostic.IDE0303.severity = warning
+dotnet_diagnostic.IDE0305.severity = warning
+# IDE0090: Simplify 'new' expression
+dotnet_diagnostic.IDE0090.severity = warning
+# CA1848: Use LoggerMessage delegates (related to CA1873; enable if you want it)
+# dotnet_diagnostic.CA1848.severity = warning
+
+# EF Core migrations are generated code: don't analyze them.
+[SampleApp/Data/Migrations/**.cs]
+generated_code = true

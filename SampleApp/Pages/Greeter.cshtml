@@ -1,0 +1,33 @@
+@page
+@model GreeterModel
+@{
+    ViewData["Title"] = "gRPC Greeter";
+}
+
+<h1>gRPC Greeter</h1>
+
+<p>Sends your name to the gRPC service <code>greet.Greeter/SayHello</code>
+   (<code>Protos/greet.proto</code>, <code>Services/GreeterService.cs</code>) and shows the reply.</p>
+
+<div class="row">
+    <div class="col-md-6">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+            <div class="form-floating mb-3">
+                <input asp-for="Name" class="form-control" placeholder="Your name" autocomplete="off" />
+                <label asp-for="Name"></label>
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Say hello</button>
+        </form>
+
+        @if (Model.Reply is not null)
+        {
+            <div class="alert alert-success mt-3" role="status">@Model.Reply</div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

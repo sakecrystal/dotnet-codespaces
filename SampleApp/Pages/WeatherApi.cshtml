@@ -1,0 +1,20 @@
+@page "/weather/api"
+@model WeatherApiModel
+@{
+    ViewData["Title"] = "Weather forecast (API controller)";
+}
+
+<h1>Weather forecast (API controller)</h1>
+
+<p>This page gets the forecast from the API controller
+   (<code>/api/weatherforecast</code>, <code>Controllers/Api/WeatherForecastController.cs</code>).
+   The <a asp-page="/Weather">Weather</a> page uses the minimal API instead.</p>
+
+@if (Model.ErrorMessage is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+}
+else
+{
+    <partial name="_WeatherTable" model="Model.Forecasts" />
+}

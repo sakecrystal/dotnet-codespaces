@@ -1,6 +1,11 @@
 {
     "dotnet.defaultSolution": "SampleApp.slnx",
 
+    // Show analyzer and compiler diagnostics (.editorconfig rules such as IDE0290, IDE0044, CA1873)
+    // for every file in the solution in the Problems panel, not only for open files.
+    "dotnet.backgroundAnalysis.analyzerDiagnosticsScope": "fullSolution",
+    "dotnet.backgroundAnalysis.compilerDiagnosticsScope": "fullSolution",
+
     // Debug Console Summary (vscode-local-extensions)
     // Strip the app namespace first so words in "SampleApp." don't affect the classification.
     "debugConsoleSummary.stripPatterns": ["SampleApp\\."],

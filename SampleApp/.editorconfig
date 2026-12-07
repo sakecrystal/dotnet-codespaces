@@ -1,0 +1,4 @@
+[*.cs]
+
+# CA1848: LoggerMessage デリゲートを使用する
+dotnet_diagnostic.CA1848.severity = none

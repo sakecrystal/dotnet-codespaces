@@ -13,7 +13,8 @@ SampleApp.slnx            Solution
 SampleApp/
   SampleApp.csproj        The one web project (namespace: SampleApp)
   Program.cs              Startup: Razor Pages, Weather API, OpenAPI/Scalar, gRPC, Identity, background worker
-  Pages/                  Razor Pages: Index, Privacy, Weather (/weather), Error, Shared/_Layout
+  Pages/                  Razor Pages: Index, Privacy, Weather, WeatherApi, Greeter, Worker, Contact, Error, Shared/
+  Validation/             Custom validation attributes (MaxWords)
   Controllers/Api/        Web API controller (/api/weatherforecast)
   Data/                   WeatherForecast, HTTP client for the Weather page, ApplicationDbContext + EF Core migrations
   Protos/, Services/      gRPC Greeter service, background Worker
@@ -24,6 +25,10 @@ SampleApp/
 | --- | --- |
 | `/` | Home page |
 | `/weather` | Weather page (Razor Pages) that calls the Weather API |
+| `/weather/api` | Weather page that calls the API controller |
+| `/Greeter` | Page that calls the gRPC Greeter service |
+| `/Worker` | Status of the background worker |
+| `/Contact` | Contact form (jQuery Validation + additional-methods.js, server-side checks) |
 | `/weatherforecast` | Weather API, minimal API (JSON) |
 | `/api/weatherforecast` | Weather API, controller (JSON) |
 | `/Identity/Account/Register`, `/Identity/Account/Login` | User registration and login (also linked from the site header) |
@@ -31,7 +36,7 @@ SampleApp/
 | `/openapi/v1.json` | OpenAPI document (Development only) |
 | `http://localhost:8082` `greet.Greeter/SayHello` | gRPC service (HTTP/2 only) |
 
-Ports are set under `Kestrel:Endpoints` in `SampleApp/appsettings.json`: 8080 for the web app, 8082 for gRPC. The Weather page calls the API at `WEATHER_URL` (default `http://localhost:8080`), so change it too if you change the web port.
+Ports are set under `Kestrel:Endpoints` in `SampleApp/appsettings.json`: 8080 for the web app, 8082 for gRPC. The weather pages call the API at `WEATHER_URL` (default `http://localhost:8080`) and the Greeter page calls gRPC at `GRPC_URL` (default `http://localhost:8082`), so change them too if you change the ports.
 
 Identity stores users in SQLite (`SampleApp/app.db`). In Development, the database is created by EF Core migrations on startup, and it is git-ignored. No email sender is configured, so after registering, use the "Click here to confirm your account" link on the confirmation page.
 

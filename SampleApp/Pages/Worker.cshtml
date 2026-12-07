@@ -1,0 +1,26 @@
+@page
+@model WorkerModel
+@{
+    ViewData["Title"] = "Background worker";
+}
+
+<h1>Background worker</h1>
+
+<p>Status of the background service <code>Services/Worker.cs</code>.
+   It runs every @Model.Interval.TotalMinutes minute(s) and writes a log line each time.</p>
+
+<dl class="row">
+    <dt class="col-sm-3">Started at</dt>
+    <dd class="col-sm-9">@Model.Status.StartedAt.ToString("yyyy-MM-dd HH:mm:ss zzz")</dd>
+
+    <dt class="col-sm-3">Runs so far</dt>
+    <dd class="col-sm-9">@Model.Status.RunCount</dd>
+
+    <dt class="col-sm-3">Last run</dt>
+    <dd class="col-sm-9">@(Model.Status.LastRunAt?.ToString("yyyy-MM-dd HH:mm:ss zzz") ?? "Not run yet")</dd>
+
+    <dt class="col-sm-3">Next run (about)</dt>
+    <dd class="col-sm-9">@(Model.NextRunAt?.ToString("yyyy-MM-dd HH:mm:ss zzz") ?? "-")</dd>
+</dl>
+
+<a asp-page="/Worker" class="btn btn-outline-secondary">Refresh</a>
