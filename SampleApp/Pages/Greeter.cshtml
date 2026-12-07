@@ -6,8 +6,8 @@
 
 <h1>gRPC Greeter</h1>
 
-<p>Sends your name to the gRPC service <code>greet.Greeter/SayHello</code>
-   (<code>Protos/greet.proto</code>, <code>Services/GreeterService.cs</code>) and shows the reply.</p>
+<p>Sends your name to the gRPC service <code>greet.Greeter/SayHello</code>, which records the greeting in the database
+   (<code>Protos/greet.proto</code>, <code>Services/GreeterService.cs</code>) and replies with how many times that name has been greeted and the server time.</p>
 
 <div class="row">
     <div class="col-md-6">
@@ -21,9 +21,15 @@
             <button type="submit" class="btn btn-primary">Say hello</button>
         </form>
 
-        @if (Model.Reply is not null)
+        @if (Model.Reply is { } reply)
         {
-            <div class="alert alert-success mt-3" role="status">@Model.Reply</div>
+            <div class="alert alert-success mt-3" role="status">
+                <p class="mb-1 fs-5">@reply.Message</p>
+                <p class="mb-0 small">
+                    Greeting #@reply.GreetingCount for this name.
+                    Server time: @reply.ServerTime.ToDateTimeOffset().ToString("yyyy-MM-dd HH:mm:ss") UTC.
+                </p>
+            </div>
         }
     </div>
 </div>

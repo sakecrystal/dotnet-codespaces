@@ -6,9 +6,10 @@
 
 <h1>Contact</h1>
 
-<p>Send us a message. The form is checked in the browser with jQuery Validation,
-   including the <code>maxWords</code> rule from <code>additional-methods.js</code>,
-   and checked again on the server.</p>
+<p>Send us a message. It is saved in the app's database; signed-in users can see the saved messages on
+   <a asp-page="/ContactMessages">Contact messages</a>.
+   The form is checked in the browser with jQuery Validation, including the <code>maxWords</code> rule from
+   <code>additional-methods.js</code>, and checked again on the server.</p>
 
 @if (Model.SentMessage is not null)
 {

@@ -1,20 +1,41 @@
+using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
+using Microsoft.EntityFrameworkCore;
+using SampleApp.Data;
 using SampleApp.Greet;
 
 namespace SampleApp.Services;
 
-public class GreeterService(ILogger<GreeterService> logger) : Greeter.GreeterBase
+/// <summary>gRPC greet.Greeter. Records every greeting in the database and replies with the real count and server time.</summary>
+public class GreeterService(ApplicationDbContext db, TimeProvider timeProvider, ILogger<GreeterService> logger)
+    : Greeter.GreeterBase
 {
-    public override Task<HelloReply> SayHello(HelloRequest request, ServerCallContext context)
+    public const int MaxNameLength = 50;
+
+    public override async Task<HelloReply> SayHello(HelloRequest request, ServerCallContext context)
     {
-        if (logger.IsEnabled(LogLevel.Information))
+        var name = request.Name.Trim();
+        if (name.Length is 0 or > MaxNameLength)
         {
-            logger.LogInformation("The message is received from {Name}", request.Name);
+            throw new RpcException(new Status(StatusCode.InvalidArgument, $"Name must be 1-{MaxNameLength} characters."));
         }
 
-        return Task.FromResult(new HelloReply
+        var now = timeProvider.GetUtcNow();
+        db.Greetings.Add(new Greeting { Name = name, GreetedAt = now });
+        await db.SaveChangesAsync(context.CancellationToken);
+
+        var count = await db.Greetings.CountAsync(g => g.Name == name, context.CancellationToken);
+
+        if (logger.IsEnabled(LogLevel.Information))
         {
-            Message = "Hello " + request.Name
-        });
+            logger.LogInformation("Greeting #{Count} for {Name}", count, name);
+        }
+
+        return new HelloReply
+        {
+            Message = "Hello " + name,
+            GreetingCount = count,
+            ServerTime = Timestamp.FromDateTimeOffset(now),
+        };
     }
 }

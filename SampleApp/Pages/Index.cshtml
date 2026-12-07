@@ -4,7 +4,119 @@
     ViewData["Title"] = "Home Page";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<h1 class="display-5 mb-4">SampleApp</h1>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">Today's weather@(Model.WeatherLocation is null ? "" : $" in {Model.WeatherLocation}")</h2>
+                @if (Model.Today is { } today)
+                {
+                    <p class="fs-4 mb-1">@today.Summary</p>
+                    <p class="mb-1">High @today.TemperatureC.ToString("0.0") °C / Low @today.TemperatureMinC.ToString("0.0") °C</p>
+                    <p class="mb-2">Chance of precipitation: @(today.PrecipitationProbability is { } p ? $"{p}%" : "-")</p>
+                    <a asp-page="/Weather">@today.Date.ToString("yyyy-MM-dd") · see the full forecast</a>
+                }
+                else
+                {
+                    <p class="text-danger mb-0">The weather forecast is not available right now.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">In the database</h2>
+                <dl class="row mb-0">
+                    <dt class="col-7">Registered users</dt>
+                    <dd class="col-5">@Model.UserCount</dd>
+                    <dt class="col-7"><a asp-page="/Contact">Contact messages</a></dt>
+                    <dd class="col-5">@Model.ContactMessageCount</dd>
+                    <dt class="col-7"><a asp-page="/Greeter">gRPC greetings</a></dt>
+                    <dd class="col-5">@Model.GreetingCount</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title">This app</h2>
+                <dl class="row mb-0">
+                    <dt class="col-5">Started</dt>
+                    <dd class="col-7">@Model.AppStartedAt.ToString("yyyy-MM-dd HH:mm:ss zzz")</dd>
+                    <dt class="col-5">Environment</dt>
+                    <dd class="col-7">@Model.EnvironmentName</dd>
+                    <dt class="col-5">Runtime</dt>
+                    <dd class="col-7">@Model.Runtime</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 card-title"><a asp-page="/Worker">Background worker</a></h2>
+                <dl class="row mb-0">
+                    <dt class="col-5">Runs so far</dt>
+                    <dd class="col-7">@Model.Worker.RunCount</dd>
+                    <dt class="col-5">Last run</dt>
+                    <dd class="col-7">@(Model.Worker.LastRunAt?.ToString("yyyy-MM-dd HH:mm:ss zzz") ?? "Not run yet")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Links to every page of the app. Keep in sync with the navigation in Shared/_Layout.cshtml. *@
+<h2 class="h4 mt-5 mb-3">All pages</h2>
+<div class="row g-3">
+    <div class="col-md-6 col-lg-4">
+        <h3 class="h6 text-muted">Weather</h3>
+        <ul class="list-unstyled">
+            <li><a asp-page="/Weather">Forecast (minimal API)</a> – Open-Meteo forecast via <code>/weatherforecast</code></li>
+            <li><a asp-page="/WeatherApi">Forecast (API controller)</a> – the same data via <code>/api/weatherforecast</code></li>
+        </ul>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <h3 class="h6 text-muted">Features</h3>
+        <ul class="list-unstyled">
+            <li><a asp-page="/Greeter">gRPC Greeter</a> – call the gRPC service</li>
+            <li><a asp-page="/Worker">Worker</a> – background worker status</li>
+            <li><a asp-page="/Contact">Contact form</a> – send a message</li>
+            <li><a asp-page="/ContactMessages">Saved messages</a> – contact messages (sign-in required)</li>
+        </ul>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <h3 class="h6 text-muted">Account</h3>
+        <ul class="list-unstyled">
+            <li><a asp-area="Identity" asp-page="/Account/Register">Register</a> – create an account</li>
+            <li><a asp-area="Identity" asp-page="/Account/Login">Log in</a></li>
+            <li><a asp-area="Identity" asp-page="/Account/Manage/Index">Manage account</a> – sign-in required</li>
+        </ul>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <h3 class="h6 text-muted">Developer</h3>
+        <ul class="list-unstyled">
+            <li><a href="~/weatherforecast">Weather JSON (minimal API)</a></li>
+            <li><a href="~/api/weatherforecast">Weather JSON (API controller)</a></li>
+            <environment include="Development">
+                <li><a href="~/scalar">API reference (Scalar)</a> – Development only</li>
+                <li><a href="~/openapi/v1.json">OpenAPI document</a> – Development only</li>
+            </environment>
+            <li><a asp-page="/Error">Error page</a> – shown when an unexpected error occurs</li>
+        </ul>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <h3 class="h6 text-muted">About</h3>
+        <ul class="list-unstyled">
+            <li><a asp-page="/Index">Home</a> – this page</li>
+            <li><a asp-page="/Privacy">Privacy</a> – what data this app stores and sends</li>
+        </ul>
+    </div>
 </div>

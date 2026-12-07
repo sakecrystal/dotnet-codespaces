@@ -1,23 +1,39 @@
-@model IEnumerable<WeatherForecast>
+@model WeatherReport
+@{
+    var retrievedAt = TimeZoneInfo.ConvertTime(Model.RetrievedAt, TimeZoneInfo.FindSystemTimeZoneById(Model.TimeZone));
+}
+
+<p class="text-muted">
+    @Model.Location (@Model.Latitude.ToString("0.###"), @Model.Longitude.ToString("0.###")),
+    times in @Model.TimeZone. Retrieved @retrievedAt.ToString("yyyy-MM-dd HH:mm").
+</p>
 
 <table class="table">
     <thead>
         <tr>
             <th>Date</th>
-            <th>Temp. (C)</th>
-            <th>Temp. (F)</th>
+            <th>High (C)</th>
+            <th>Low (C)</th>
+            <th>High (F)</th>
+            <th>Low (F)</th>
+            <th>Precip.</th>
             <th>Summary</th>
         </tr>
     </thead>
     <tbody>
-        @foreach (var forecast in Model)
+        @foreach (var forecast in Model.Forecasts)
         {
             <tr>
-                <td>@forecast.Date.ToShortDateString()</td>
-                <td>@forecast.TemperatureC</td>
-                <td>@forecast.TemperatureF</td>
+                <td>@forecast.Date.ToString("yyyy-MM-dd (ddd)")</td>
+                <td>@forecast.TemperatureC.ToString("0.0")</td>
+                <td>@forecast.TemperatureMinC.ToString("0.0")</td>
+                <td>@forecast.TemperatureF.ToString("0.0")</td>
+                <td>@forecast.TemperatureMinF.ToString("0.0")</td>
+                <td>@(forecast.PrecipitationProbability is { } p ? $"{p}%" : "-")</td>
                 <td>@forecast.Summary</td>
             </tr>
         }
     </tbody>
 </table>
+
+<p class="small text-muted">Weather data by <a href="@Model.SourceUrl" target="_blank" rel="noopener">@Model.Source</a> (CC BY 4.0).</p>

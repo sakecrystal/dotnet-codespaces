@@ -4,9 +4,11 @@ option csharp_namespace = "SampleApp.Greet";
 
 package greet;
 
+import "google/protobuf/timestamp.proto";
+
 // The greeting service definition.
 service Greeter {
-  // Sends a greeting
+  // Sends a greeting. Each call is recorded in the app's database.
   rpc SayHello (HelloRequest) returns (HelloReply);
 }
 
@@ -15,7 +17,12 @@ message HelloRequest {
   string name = 1;
 }
 
-// The response message containing the greetings.
+// The response message containing the greeting.
 message HelloReply {
+  // "Hello <name>"
   string message = 1;
+  // How many times this name has been greeted, including this call.
+  int32 greeting_count = 2;
+  // When the server handled the call (UTC).
+  google.protobuf.Timestamp server_time = 3;
 }

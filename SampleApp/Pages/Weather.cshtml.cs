@@ -5,7 +5,7 @@ namespace SampleApp.Pages;
 
 public class WeatherModel(WeatherForecastClient forecastClient, ILogger<WeatherModel> logger) : PageModel
 {
-    public WeatherForecast[] Forecasts { get; private set; } = [];
+    public WeatherReport? Report { get; private set; }
 
     public string? ErrorMessage { get; private set; }
 
@@ -13,12 +13,12 @@ public class WeatherModel(WeatherForecastClient forecastClient, ILogger<WeatherM
     {
         try
         {
-            Forecasts = await forecastClient.GetForecastAsync(DateTime.Now);
+            Report = await forecastClient.GetReportAsync(HttpContext.RequestAborted);
         }
         catch (HttpRequestException ex)
         {
             logger.LogError(ex, "Failed to get the weather forecast");
-            ErrorMessage = "The weather forecast could not be loaded.";
+            ErrorMessage = "The weather forecast could not be loaded. Please try again later.";
         }
     }
 }

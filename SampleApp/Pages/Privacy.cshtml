@@ -1,8 +1,54 @@
 @page
 @model PrivacyModel
 @{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Privacy";
 }
 <h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<p>This page describes the data this app stores and sends, with the current number of records in its database.</p>
+
+<h2 class="h4 mt-4">Stored in the app's database (SQLite)</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Data</th>
+            <th>What is stored</th>
+            <th>Who can see it</th>
+            <th>Records</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>User accounts (<a asp-area="Identity" asp-page="/Account/Register">Register</a>)</td>
+            <td>Email address and a hashed password (the password itself is not stored)</td>
+            <td>The account owner (<a asp-area="Identity" asp-page="/Account/Manage/Index">Manage account</a>)</td>
+            <td>@Model.UserCount</td>
+        </tr>
+        <tr>
+            <td><a asp-page="/Contact">Contact</a> messages</td>
+            <td>Name, email address, message and the time it was sent</td>
+            <td>Signed-in users (<a asp-page="/ContactMessages">Contact messages</a>)</td>
+            <td>@Model.ContactMessageCount</td>
+        </tr>
+        <tr>
+            <td><a asp-page="/Greeter">gRPC greetings</a></td>
+            <td>The name entered and the time of the greeting</td>
+            <td>Used only to count greetings per name</td>
+            <td>@Model.GreetingCount</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 class="h4 mt-4">Sent to other services</h2>
+<p>
+    To show the weather, the app asks <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
+    for the forecast at the configured location: @Model.Weather.Location
+    (latitude @Model.Weather.Latitude, longitude @Model.Weather.Longitude).
+    Only these coordinates are sent; nothing about you is included.
+</p>
+
+<h2 class="h4 mt-4">Logs and cookies</h2>
+<p>
+    The app's log records that a contact message or greeting was saved, but not the email address or message text.
+    Cookies are used for signing in and for protecting forms against cross-site request forgery.
+</p>

@@ -1,0 +1,41 @@
+@page "/Contact/Messages"
+@model ContactMessagesModel
+@{
+    ViewData["Title"] = "Contact messages";
+}
+
+<h1>Contact messages</h1>
+
+<p>Messages sent from the <a asp-page="/Contact">Contact</a> page and saved in the database:
+   @Model.TotalCount in total@(Model.TotalCount > Model.Messages.Count ? $", newest {Model.Messages.Count} shown" : "").</p>
+
+@if (Model.Messages.Count == 0)
+{
+    <p class="text-muted">No messages yet.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>No.</th>
+                <th>Sent (UTC)</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Message</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var message in Model.Messages)
+            {
+                <tr>
+                    <td>@message.Id</td>
+                    <td class="text-nowrap">@message.SentAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>@message.Name</td>
+                    <td>@message.Email</td>
+                    <td style="white-space: pre-wrap">@message.Message</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

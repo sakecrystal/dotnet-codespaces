@@ -1,11 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using SampleApp.Data;
 using SampleApp.Validation;
 
 namespace SampleApp.Pages;
 
-public class ContactModel(ILogger<ContactModel> logger) : PageModel
+public class ContactModel(ApplicationDbContext db, TimeProvider timeProvider, ILogger<ContactModel> logger) : PageModel
 {
     public const int MaxWords = 100;
 
@@ -26,6 +27,7 @@ public class ContactModel(ILogger<ContactModel> logger) : PageModel
 
         [Required]
         [EmailAddress]
+        [StringLength(256)]
         [Display(Name = "Email")]
         public string Email { get; set; } = "";
 
@@ -40,20 +42,30 @@ public class ContactModel(ILogger<ContactModel> logger) : PageModel
     {
     }
 
-    public IActionResult OnPost()
+    public async Task<IActionResult> OnPostAsync()
     {
         if (!ModelState.IsValid)
         {
             return Page();
         }
 
-        // This sample has nowhere to send the message, so it is only written to the log.
+        var message = new ContactMessage
+        {
+            Name = Input.Name.Trim(),
+            Email = Input.Email.Trim(),
+            Message = Input.Message.Trim(),
+            SentAt = timeProvider.GetUtcNow(),
+        };
+        db.ContactMessages.Add(message);
+        await db.SaveChangesAsync(HttpContext.RequestAborted);
+
+        // Don't write the name, email or message to the log (personal data); the ID is enough to find it.
         if (logger.IsEnabled(LogLevel.Information))
         {
-            logger.LogInformation("Contact message from {Name} <{Email}>: {Message}", Input.Name, Input.Email, Input.Message);
+            logger.LogInformation("Contact message {Id} saved", message.Id);
         }
 
-        SentMessage = $"Thank you, {Input.Name}. Your message has been sent.";
+        SentMessage = $"Thank you, {message.Name}. Your message has been saved (No. {message.Id}).";
         return RedirectToPage();
     }
 }

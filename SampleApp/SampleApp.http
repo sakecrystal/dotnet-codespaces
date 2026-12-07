@@ -1,0 +1,34 @@
+# Sample requests for SampleApp.
+# Start the app first (Run "SampleApp" in VS Code, or `dotnet run --project SampleApp`).
+# Send a request with "Send Request" above it: Visual Studio supports .http files natively;
+# in VS Code install the REST Client extension (humao.rest-client).
+
+@host = http://localhost:8080
+
+### Weather forecast from Open-Meteo (minimal API, Startup/WeatherSetup.cs). 503 if Open-Meteo is unavailable.
+GET {{host}}/weatherforecast
+Accept: application/json
+
+### Weather forecast from Open-Meteo (API controller, Controllers/Api/WeatherForecastController.cs)
+GET {{host}}/api/weatherforecast
+Accept: application/json
+
+### OpenAPI document (Development only)
+GET {{host}}/openapi/v1.json
+Accept: application/json
+
+### Weather page (Razor Pages, calls the minimal API)
+GET {{host}}/weather
+
+### Home dashboard (live values)
+GET {{host}}/
+
+### Worker status page
+GET {{host}}/Worker
+
+### Unknown URL -> 404
+GET {{host}}/no-such-page
+
+# The gRPC service (greet.Greeter/SayHello on http://localhost:8082, HTTP/2 only)
+# can't be called from a .http file. Use the Greeter page ({{host}}/Greeter),
+# or a gRPC client such as grpcurl.

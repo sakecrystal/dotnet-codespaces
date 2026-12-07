@@ -3,6 +3,7 @@ using Grpc.Core;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using SampleApp.Greet;
+using SampleApp.Services;
 
 namespace SampleApp.Pages;
 
@@ -10,11 +11,12 @@ public class GreeterModel(Greeter.GreeterClient greeterClient, ILogger<GreeterMo
 {
     [BindProperty]
     [Required]
-    [StringLength(50)]
+    [StringLength(GreeterService.MaxNameLength)]
     [Display(Name = "Name")]
     public string Name { get; set; } = "";
 
-    public string? Reply { get; private set; }
+    /// <summary>The reply from the gRPC service (null until the form is posted).</summary>
+    public HelloReply? Reply { get; private set; }
 
     public void OnGet()
     {
@@ -29,9 +31,8 @@ public class GreeterModel(Greeter.GreeterClient greeterClient, ILogger<GreeterMo
 
         try
         {
-            var reply = await greeterClient.SayHelloAsync(new HelloRequest { Name = Name },
+            Reply = await greeterClient.SayHelloAsync(new HelloRequest { Name = Name },
                 cancellationToken: HttpContext.RequestAborted);
-            Reply = reply.Message;
         }
         catch (RpcException ex)
         {
