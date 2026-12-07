@@ -1,16 +1,16 @@
-﻿@page "/weather"
-@using SampleApp.Data
-@inject WeatherForecastClient ForecastClient
-
-<PageTitle>Weather forecast</PageTitle>
+@page "/weather"
+@model WeatherModel
+@{
+    ViewData["Title"] = "Weather forecast";
+}
 
 <h1>Weather forecast</h1>
 
-<p>This component demonstrates fetching data from a service.</p>
+<p>This page demonstrates fetching data from a service.</p>
 
-@if (forecasts == null)
+@if (Model.ErrorMessage is not null)
 {
-    <p><em>Loading...</em></p>
+    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
 }
 else
 {
@@ -24,7 +24,7 @@ else
             </tr>
         </thead>
         <tbody>
-            @foreach (var forecast in forecasts)
+            @foreach (var forecast in Model.Forecasts)
             {
                 <tr>
                     <td>@forecast.Date.ToShortDateString()</td>
@@ -35,13 +35,4 @@ else
             }
         </tbody>
     </table>
-}
-
-@code {
-    private WeatherForecast[]? forecasts;
-
-    protected override async Task OnInitializedAsync()
-    {
-        forecasts = await ForecastClient.GetForecastAsync(DateTime.Now);
-    }
 }

@@ -26,8 +26,9 @@ public partial class Program
         builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
             .AddEntityFrameworkStores<ApplicationDbContext>();
 
-        // MVC (Controllers/Views) and API controllers (Controllers/Api)
-        builder.Services.AddControllersWithViews();
+        // Razor Pages (Pages/*.cshtml) and API controllers (Controllers/Api)
+        builder.Services.AddRazorPages();
+        builder.Services.AddControllers();
 
         // gRPC (Protos/greet.proto, Services/GreeterService.cs)
         builder.Services.AddGrpc();
@@ -35,11 +36,7 @@ public partial class Program
         // Background worker (Services/Worker.cs)
         builder.Services.AddHostedService<Worker>();
 
-        // Blazor Server (Pages/_Host.cshtml, *.razor)
-        builder.Services.AddRazorPages();
-        builder.Services.AddServerSideBlazor();
-
-        // Client used by the Blazor page to call the weather API below.
+        // Client used by the Weather page (Pages/Weather.cshtml) to call the weather API below.
         builder.Services.AddHttpClient<WeatherForecastClient>(c =>
         {
             var url = builder.Configuration["WEATHER_URL"]
@@ -76,7 +73,7 @@ public partial class Program
         }
         else
         {
-            app.UseExceptionHandler("/Home/Error");
+            app.UseExceptionHandler("/Error");
             // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
             app.UseHsts();
         }
@@ -99,23 +96,15 @@ public partial class Program
             .ToArray())
             .WithName("GetWeatherForecast");
 
-        // MVC and API controllers (/api/weatherforecast)
-        app.MapControllerRoute(
-            name: "default",
-            pattern: "{controller=Home}/{action=Index}/{id?}")
-            .WithStaticAssets();
+        // API controllers (/api/weatherforecast)
         app.MapControllers();
 
-        // Razor Pages (Identity UI under /Identity/Account/...)
+        // Razor Pages: Pages/*.cshtml and the Identity UI under /Identity/Account/...
         app.MapRazorPages()
             .WithStaticAssets();
 
         // gRPC (HTTP/2 on the port configured as Kestrel:Endpoints:Grpc, 8082 by default)
         app.MapGrpcService<GreeterService>();
-
-        // Blazor
-        app.MapBlazorHub();
-        app.MapFallbackToPage("/_Host");
 
         app.Run();
     }

@@ -2,7 +2,7 @@
 
 Want to try out C# for web development? 
 
-This repo builds a single ASP.NET Core app that combines a Weather API, OpenAPI integration to test with [Scalar](https://learn.microsoft.com/aspnet/core/fundamentals/openapi/using-openapi-documents?view=aspnetcore-10.0#use-scalar-for-interactive-api-documentation), a Blazor page that displays the data, and MVC pages (.NET/C#).
+This repo builds a single ASP.NET Core app that combines a Weather API, OpenAPI integration to test with [Scalar](https://learn.microsoft.com/aspnet/core/fundamentals/openapi/using-openapi-documents?view=aspnetcore-10.0#use-scalar-for-interactive-api-documentation), and Razor Pages that display the data (.NET/C#).
 
 Where you go from here is up to you!
 
@@ -12,28 +12,26 @@ Where you go from here is up to you!
 SampleApp.slnx            Solution
 SampleApp/
   SampleApp.csproj        The one web project (namespace: SampleApp)
-  Program.cs              Startup: MVC, Blazor Server, Weather API, OpenAPI/Scalar, gRPC, Identity, background worker
-  Controllers/, Views/, Models/   MVC (Home, Privacy)
+  Program.cs              Startup: Razor Pages, Weather API, OpenAPI/Scalar, gRPC, Identity, background worker
+  Pages/                  Razor Pages: Index, Privacy, Weather (/weather), Error, Shared/_Layout
   Controllers/Api/        Web API controller (/api/weatherforecast)
-  Pages/, Shared/, App.razor      Blazor Server (/weather)
-  Areas/Identity/         Identity UI (login/registration) layout
-  Data/                   WeatherForecast, Blazor HTTP client, ApplicationDbContext + EF Core migrations
+  Data/                   WeatherForecast, HTTP client for the Weather page, ApplicationDbContext + EF Core migrations
   Protos/, Services/      gRPC Greeter service, background Worker
   wwwroot/                Static files
 ```
 
 | URL | What it is |
 | --- | --- |
-| `/` | MVC home page |
-| `/weather` | Blazor page that calls the Weather API |
+| `/` | Home page |
+| `/weather` | Weather page (Razor Pages) that calls the Weather API |
 | `/weatherforecast` | Weather API, minimal API (JSON) |
 | `/api/weatherforecast` | Weather API, controller (JSON) |
-| `/Identity/Account/Register`, `/Identity/Account/Login` | User registration and login (also linked from the MVC header) |
+| `/Identity/Account/Register`, `/Identity/Account/Login` | User registration and login (also linked from the site header) |
 | `/scalar` | Scalar API UI (Development only) |
 | `/openapi/v1.json` | OpenAPI document (Development only) |
 | `http://localhost:8082` `greet.Greeter/SayHello` | gRPC service (HTTP/2 only) |
 
-Ports are set under `Kestrel:Endpoints` in `SampleApp/appsettings.json`: 8080 for the web app, 8082 for gRPC. The Blazor page calls the API at `WEATHER_URL` (default `http://localhost:8080`), so change it too if you change the web port.
+Ports are set under `Kestrel:Endpoints` in `SampleApp/appsettings.json`: 8080 for the web app, 8082 for gRPC. The Weather page calls the API at `WEATHER_URL` (default `http://localhost:8080`), so change it too if you change the web port.
 
 Identity stores users in SQLite (`SampleApp/app.db`). In Development, the database is created by EF Core migrations on startup, and it is git-ignored. No email sender is configured, so after registering, use the "Click here to confirm your account" link on the confirmation page.
 
@@ -63,7 +61,7 @@ You can also run this repository locally by following these instructions:
 
 ![Debug menu in VS Code showing the run configuration](images/RunAll.png)
 
-3. Open **/weather** to see the Blazor page, or **/scalar** for Scalar. On Scalar, pick the weather API and click "Test Request" to call and test it.
+3. Open **/weather** to see the Weather page, or **/scalar** for Scalar. On Scalar, pick the weather API and click "Test Request" to call and test it.
 
 ![A website showing weather](images/BlazorApp.png)
 
