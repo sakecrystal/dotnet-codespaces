@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
-using SampleApp.Data;
 using SampleApp.Greet;
 using SampleApp.Services;
 
@@ -11,8 +10,7 @@ namespace SampleApp.Tests;
 /// <summary>
 /// Runs SampleApp in memory (TestServer) for the integration tests.
 /// - Uses a temporary SQLite database instead of SampleApp/app.db.
-/// - Sends the weather pages' HTTP calls and the Greeter page's gRPC calls to the
-///   in-memory server, so no real ports (8080/8082) are needed.
+/// - Sends the Greeter page's gRPC calls to the in-memory server, so no real ports (8080/8082) are needed.
 /// - Replaces Open-Meteo with <see cref="OpenMeteoStub"/>.
 /// </summary>
 public class SampleAppFactory : WebApplicationFactory<Program>
@@ -40,8 +38,6 @@ public class SampleAppFactory : WebApplicationFactory<Program>
         {
             services.AddHttpClient<OpenMeteoWeatherService>()
                 .ConfigurePrimaryHttpMessageHandler(() => OpenMeteo);
-            services.AddHttpClient<WeatherForecastClient>()
-                .ConfigurePrimaryHttpMessageHandler(() => Server.CreateHandler());
             services.AddGrpcClient<Greeter.GreeterClient>()
                 .ConfigurePrimaryHttpMessageHandler(() => Server.CreateHandler());
         });

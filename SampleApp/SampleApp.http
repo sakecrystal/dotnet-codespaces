@@ -17,7 +17,7 @@ Accept: application/json
 GET {{host}}/openapi/v1.json
 Accept: application/json
 
-### Weather page (Razor Pages, calls the minimal API)
+### Weather page (Razor Pages, rendered on the server from OpenMeteoWeatherService)
 GET {{host}}/weather
 
 ### Home dashboard (live values)

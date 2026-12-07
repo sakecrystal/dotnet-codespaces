@@ -36,8 +36,8 @@ vscode-local-extensions/    Local VS Code extensions (see below)
 | URL | What it is |
 | --- | --- |
 | `/` | Home: live dashboard (today's weather, record counts, app and worker status) |
-| `/weather` | Weather forecast page that calls the minimal API |
-| `/weather/api` | Weather forecast page that calls the API controller |
+| `/weather` | Weather forecast page, rendered on the server from Open-Meteo |
+| `/weather/api` | Page that calls `/weatherforecast` or `/api/weatherforecast` from the browser and shows the JSON |
 | `/Greeter` | Page that calls the gRPC Greeter service |
 | `/Worker` | Status of the background worker |
 | `/Contact` | Contact form (jQuery Validation + additional-methods.js, server-side checks); messages are saved |
@@ -51,7 +51,7 @@ vscode-local-extensions/    Local VS Code extensions (see below)
 
 ### Configuration
 
-Ports are set under `Kestrel:Endpoints`: 8080 for the web app, 8082 for gRPC. `SampleApp/appsettings.json` listens on all network interfaces (for containers and servers), and `appsettings.Development.json` limits this to `localhost` while developing. The weather pages call the API at `WEATHER_URL` (default `http://localhost:8080`) and the Greeter page calls gRPC at `GRPC_URL` (default `http://localhost:8082`), so change them too if you change the ports.
+Ports are set under `Kestrel:Endpoints`: 8080 for the web app, 8082 for gRPC. `SampleApp/appsettings.json` listens on all network interfaces (for containers and servers), and `appsettings.Development.json` limits this to `localhost` while developing. The Greeter page calls gRPC at `GRPC_URL` (default `http://localhost:8082`), so change it too if you change the gRPC port.
 
 The weather comes from the [Open-Meteo forecast API](https://open-meteo.com/en/docs) (free for non-commercial use, no API key, data under CC BY 4.0). The location and number of days are set in the `Weather` section of `SampleApp/appsettings.json` (`Location`, `Latitude`, `Longitude`, `TimeZone`, `Days`). Forecasts are cached for `CacheMinutes` (10). If Open-Meteo can't be reached, the APIs return 503 and the pages show an error; the app never shows made-up values.
 

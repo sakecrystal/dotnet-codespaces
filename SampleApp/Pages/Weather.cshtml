@@ -6,8 +6,8 @@
 
 <h1>Weather forecast</h1>
 
-<p>The real forecast from Open-Meteo, fetched through this app's minimal API (<code>/weatherforecast</code>).
-   See also <a asp-page="/WeatherApi">the same data from the API controller</a>.</p>
+<p>The real forecast from Open-Meteo, rendered on the server from <code>Services/OpenMeteoWeatherService.cs</code>.
+   The same data is available as JSON from the weather APIs; see <a asp-page="/WeatherApi">Weather APIs</a>.</p>
 
 @if (Model.Report is null)
 {

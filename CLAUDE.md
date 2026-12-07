@@ -24,6 +24,7 @@ CI (`.github/workflows/build.yml`) restores, builds (Release) and tests `SampleA
 - **Startup is split by feature**: `Program.cs` only calls the extension methods in `SampleApp/Startup/` (`AddSampleIdentity`, `AddWeather`, `AddGreeter`, `AddBackgroundWorker`, `MapWeatherApi`, `MapApiDocumentation`, `MapGreeter`, `MigrateIdentityDatabase`, `UseHttpsWhenConfigured`). Put new service registration there, not in `Main`.
 - **No fixed, sample or random data in the app.** Everything shown comes from a real source: the weather from Open-Meteo (`Services/OpenMeteoWeatherService`, cached), counts and messages from the database, and times from `TimeProvider`/the process. When a source fails, show an error (the APIs return 503); never fall back to made-up values. Fixed test inputs belong only in `SampleApp.Tests` (for example `OpenMeteoStub`).
 - **Both weather APIs use `OpenMeteoWeatherService`.** Don't duplicate the forecast logic. The location is in the `Weather` section of `appsettings.json` (`WeatherOptions`, validated on start). Pages that show Open-Meteo data must show its attribution ("Weather data by Open-Meteo.com").
+- **Weather pages don't call the app's own API.** `/weather` gets the forecast from `OpenMeteoWeatherService` in its PageModel. `/weather/api` renders no data on the server; `wwwroot/js/weather-api.js` fetches `/weatherforecast` or `/api/weatherforecast` in the browser.
 - **Package versions are pinned** (no `*` ranges). Dependabot proposes NuGet updates weekly, except major versions of Microsoft.AspNetCore.* / EF Core, which follow the TargetFramework (11.x needs net11.0).
 - **Code analysis**: `.editorconfig` sets IDE0290, IDE0044, CA1873 and related rules to warning, and `EnforceCodeStyleInBuild` reports them in the build. Fix new warnings; don't suppress them. For example, wrap `logger.Log*` calls whose arguments do work in `if (logger.IsEnabled(...))` (CA1873), and prefer primary constructors (IDE0290). EF Core migrations are marked as generated code.
 - **Libraries in `wwwroot/lib`**: the layout and `_ValidationScriptsPartial` load the non-minified files in Development and the `.min` files otherwise (`<environment>` tag helpers).
@@ -31,7 +32,7 @@ CI (`.github/workflows/build.yml`) restores, builds (Release) and tests `SampleA
 ## Configuration
 
 - `SampleApp/appsettings.json` defines the Kestrel endpoints on all interfaces (`http://*:8080` as `Http`, and `http://*:8082` as `Grpc` with `Protocols: Http2`, because gRPC without TLS needs an HTTP/2-only port). `appsettings.Development.json` overrides both URLs with `localhost`.
-- HTTPS redirection and HSTS run only when `HTTPS_PORT` (`ASPNETCORE_HTTPS_PORT`) is set (`Startup/HttpsSetup.cs`). The app itself serves only HTTP. It also sets `WEATHER_URL` (the weather pages call the API over HTTP) and `GRPC_URL` (the Greeter page's gRPC client). If you change a port, change the matching URL too.
+- HTTPS redirection and HSTS run only when `HTTPS_PORT` (`ASPNETCORE_HTTPS_PORT`) is set (`Startup/HttpsSetup.cs`). The app itself serves only HTTP. It also sets `GRPC_URL` (the Greeter page's gRPC client). If you change the gRPC port, change `GRPC_URL` too.
 - The Kestrel config overrides `ASPNETCORE_URLS`/`ASPNETCORE_HTTP_PORTS`. The warning "Overriding address(es) 'http://*:8080'" at startup is expected in this container.
 - SQLite `SampleApp/app.db` holds Identity users, `ContactMessages` and `Greetings`. Migrations run on startup in every environment (`MigrateIdentityDatabase`). `app.db` is git-ignored: delete it after manual runs and never commit it.
 - To change the model, add a migration: `dotnet ef migrations add <Name> --project SampleApp --output-dir Data/Migrations` (the tool is installed with `dotnet tool install --global dotnet-ef`). SQLite can't `ORDER BY` a `DateTimeOffset`, so sort by `Id`.
@@ -39,7 +40,7 @@ CI (`.github/workflows/build.yml`) restores, builds (Release) and tests `SampleA
 
 ## Testing notes
 
-- `SampleApp.Tests/SampleAppFactory.cs` (a `WebApplicationFactory<Program>`) uses a temporary SQLite file, replaces Open-Meteo with `OpenMeteoStub`, and routes the `WeatherForecastClient` and gRPC client calls to the in-memory `TestServer`. Reuse it for new integration tests. `WeatherUnavailableFactory` makes Open-Meteo fail.
+- `SampleApp.Tests/SampleAppFactory.cs` (a `WebApplicationFactory<Program>`) uses a temporary SQLite file, replaces Open-Meteo with `OpenMeteoStub`, and routes the gRPC client calls to the in-memory `TestServer`. Reuse it for new integration tests. `WeatherUnavailableFactory` makes Open-Meteo fail.
 - Tests share one factory (and database) per class, so use unique values (for example a GUID) when a test counts records.
 - To POST a Razor Pages form in tests, use `HtmlForms.PostFormAsync`, which fetches the antiforgery token first.
 - To check the real app (ports 8080/8082), run `SampleApp/bin/Debug/net10.0/SampleApp.dll` in the background and use `curl`. gRPC works with `curl --http2-prior-knowledge`. Stop it by PID. Don't use `pkill -f SampleApp.dll`: it also matches and kills the calling shell.

@@ -1,20 +1,53 @@
 @page "/weather/api"
 @model WeatherApiModel
 @{
-    ViewData["Title"] = "Weather forecast (API controller)";
+    ViewData["Title"] = "Weather APIs";
 }
 
-<h1>Weather forecast (API controller)</h1>
+<h1>Weather APIs</h1>
 
-<p>The real forecast from Open-Meteo, fetched through the API controller
-   (<code>/api/weatherforecast</code>, <code>Controllers/Api/WeatherForecastController.cs</code>).
-   The <a asp-page="/Weather">Weather</a> page uses the minimal API instead.</p>
+<p>Two endpoints return the same real forecast from Open-Meteo as JSON. This page calls them from your browser
+   with <code>fetch</code> (<code>wwwroot/js/weather-api.js</code>), like any API client would.
+   The <a asp-page="/Weather">Weather forecast</a> page shows the same data rendered on the server.</p>
 
-@if (Model.Report is null)
-{
-    <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
-}
-else
-{
-    <partial name="_WeatherTable" model="Model.Report" />
+<div id="weather-api">
+    <div class="btn-group mb-3" role="group" aria-label="Choose the API">
+        <input type="radio" class="btn-check" name="weather-endpoint" id="endpoint-minimal" autocomplete="off" checked
+               value="@Url.Content("~/weatherforecast")" />
+        <label class="btn btn-outline-primary" for="endpoint-minimal">Minimal API <code>/weatherforecast</code></label>
+
+        <input type="radio" class="btn-check" name="weather-endpoint" id="endpoint-controller" autocomplete="off"
+               value="@Url.Content("~/api/weatherforecast")" />
+        <label class="btn btn-outline-primary" for="endpoint-controller">API controller <code>/api/weatherforecast</code></label>
+    </div>
+
+    <p class="text-muted" id="weather-api-status" role="status">Loading…</p>
+    <div class="alert alert-danger d-none" id="weather-api-error" role="alert"></div>
+
+    <div class="d-none" id="weather-api-result">
+        <p class="text-muted" id="weather-api-location"></p>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>High (C)</th>
+                    <th>Low (C)</th>
+                    <th>High (F)</th>
+                    <th>Low (F)</th>
+                    <th>Precip.</th>
+                    <th>Summary</th>
+                </tr>
+            </thead>
+            <tbody id="weather-api-rows"></tbody>
+        </table>
+        <p class="small text-muted">Weather data by <a id="weather-api-source" target="_blank" rel="noopener"></a> (CC BY 4.0).</p>
+        <details>
+            <summary>Response JSON</summary>
+            <pre class="bg-light p-2 small" id="weather-api-json"></pre>
+        </details>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/weather-api.js" asp-append-version="true"></script>
 }

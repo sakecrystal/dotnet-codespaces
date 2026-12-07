@@ -19,12 +19,10 @@ public class WeatherUnavailableTests(WeatherUnavailableFactory factory) : IClass
         Assert.Equal("The weather forecast could not be loaded from Open-Meteo.", problem?.Detail);
     }
 
-    [Theory]
-    [InlineData("/weather")]
-    [InlineData("/weather/api")]
-    public async Task Weather_pages_show_an_error_and_no_table(string url)
+    [Fact]
+    public async Task Weather_page_shows_an_error_and_no_table()
     {
-        var html = await factory.CreateClient().GetStringAsync(url);
+        var html = await factory.CreateClient().GetStringAsync("/weather");
 
         Assert.Contains("The weather forecast could not be loaded.", html);
         Assert.DoesNotContain("<table", html);

@@ -6,8 +6,8 @@ using Scalar.AspNetCore;
 namespace SampleApp.Startup;
 
 /// <summary>
-/// The weather APIs (real forecasts from Open-Meteo), their OpenAPI document / Scalar UI,
-/// and the client the weather pages use to call the APIs.
+/// The weather service (real forecasts from Open-Meteo), the weather APIs and their OpenAPI document / Scalar UI.
+/// Pages/Weather uses OpenMeteoWeatherService directly; Pages/WeatherApi calls the APIs from the browser.
 /// </summary>
 public static class WeatherSetup
 {
@@ -27,14 +27,6 @@ public static class WeatherSetup
                 ?? throw new InvalidOperationException("Weather:BaseUrl is not set");
             client.BaseAddress = new(baseUrl);
             client.Timeout = TimeSpan.FromSeconds(10);
-        });
-
-        // Client used by Pages/Weather and Pages/WeatherApi to call this app's APIs.
-        services.AddHttpClient<WeatherForecastClient>(client =>
-        {
-            var url = configuration["WEATHER_URL"]
-                ?? throw new InvalidOperationException("WEATHER_URL is not set");
-            client.BaseAddress = new(url);
         });
 
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

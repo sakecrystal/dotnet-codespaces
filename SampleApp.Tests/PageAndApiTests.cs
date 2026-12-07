@@ -90,17 +90,39 @@ public class PageAndApiTests(SampleAppFactory factory) : IClassFixture<SampleApp
         Assert.Equal(before, factory.OpenMeteo.RequestCount);
     }
 
-    [Theory]
-    [InlineData("/weather")]
-    [InlineData("/weather/api")]
-    public async Task Weather_pages_show_a_row_per_day(string url)
+    [Fact]
+    public async Task Weather_page_shows_a_row_per_day_from_the_service()
     {
-        var html = await factory.CreateClient().GetStringAsync(url);
+        var before = factory.OpenMeteo.RequestCount;
+        var html = await factory.CreateClient().GetStringAsync("/weather");
 
         Assert.DoesNotContain("could not be loaded", html);
         Assert.Equal(5, CountOccurrences(html, "<tr>") - 1);   // minus the header row
         Assert.Contains("Slight rain", html);
         Assert.Contains("Weather data by", html);              // attribution required by Open-Meteo
+        Assert.True(factory.OpenMeteo.RequestCount <= before + 1);   // at most one call to Open-Meteo, none to the app's own API
+    }
+
+    [Fact]
+    public async Task Weather_api_page_calls_both_apis_from_the_browser()
+    {
+        var html = await factory.CreateClient().GetStringAsync("/weather/api");
+
+        // The page loads no data on the server; its script fetches the selected endpoint.
+        Assert.Contains("value=\"/weatherforecast\"", html);
+        Assert.Contains("value=\"/api/weatherforecast\"", html);
+        Assert.Contains("/js/weather-api.js", html);
+        Assert.Contains("Weather data by", html);
+        Assert.Equal(0, CountOccurrences(html, "<tr>") - 1);   // only the header row until the script runs
+    }
+
+    [Fact]
+    public async Task Weather_api_page_script_is_served()
+    {
+        var response = await factory.CreateClient().GetAsync("/js/weather-api.js");
+
+        response.EnsureSuccessStatusCode();
+        Assert.Contains("fetch(url", await response.Content.ReadAsStringAsync());
     }
 
     [Fact]
