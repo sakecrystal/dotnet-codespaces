@@ -6,3 +6,25 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+
+  # NuGet packages of the app and its tests
+  - package-ecosystem: "nuget"
+    directories:
+      - "/SampleApp"
+      - "/SampleApp.Tests"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      # Update the ASP.NET Core / EF Core packages together so their versions stay the same.
+      aspnetcore:
+        patterns:
+          - "Microsoft.AspNetCore.*"
+          - "Microsoft.EntityFrameworkCore*"
+    ignore:
+      # A new major version of these targets a newer .NET (11.x needs net11.0); move with the TargetFramework instead.
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.EntityFrameworkCore*"
+        update-types: ["version-update:semver-major"]

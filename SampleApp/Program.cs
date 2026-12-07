@@ -18,20 +18,19 @@ public partial class Program
 
         var app = builder.Build();
 
+        app.MigrateIdentityDatabase();                                  // creates/updates app.db in every environment
+
         if (app.Environment.IsDevelopment())
         {
             app.UseMigrationsEndPoint();
             app.MapApiDocumentation();                                  // /openapi/v1.json, /scalar
-            app.MigrateIdentityDatabase();                              // creates/updates app.db
         }
         else
         {
             app.UseExceptionHandler("/Error");
-            // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-            app.UseHsts();
         }
 
-        app.UseHttpsRedirection();
+        app.UseHttpsWhenConfigured();                                   // Startup/HttpsSetup.cs (needs HTTPS_PORT)
         app.UseRouting();
         app.UseAuthorization();
 

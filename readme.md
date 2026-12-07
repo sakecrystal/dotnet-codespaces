@@ -51,11 +51,13 @@ vscode-local-extensions/    Local VS Code extensions (see below)
 
 ### Configuration
 
-Ports are set under `Kestrel:Endpoints` in `SampleApp/appsettings.json`: 8080 for the web app, 8082 for gRPC. The weather pages call the API at `WEATHER_URL` (default `http://localhost:8080`) and the Greeter page calls gRPC at `GRPC_URL` (default `http://localhost:8082`), so change them too if you change the ports.
+Ports are set under `Kestrel:Endpoints`: 8080 for the web app, 8082 for gRPC. `SampleApp/appsettings.json` listens on all network interfaces (for containers and servers), and `appsettings.Development.json` limits this to `localhost` while developing. The weather pages call the API at `WEATHER_URL` (default `http://localhost:8080`) and the Greeter page calls gRPC at `GRPC_URL` (default `http://localhost:8082`), so change them too if you change the ports.
 
 The weather comes from the [Open-Meteo forecast API](https://open-meteo.com/en/docs) (free for non-commercial use, no API key, data under CC BY 4.0). The location and number of days are set in the `Weather` section of `SampleApp/appsettings.json` (`Location`, `Latitude`, `Longitude`, `TimeZone`, `Days`). Forecasts are cached for `CacheMinutes` (10). If Open-Meteo can't be reached, the APIs return 503 and the pages show an error; the app never shows made-up values.
 
-The SQLite database (`SampleApp/app.db`) stores the Identity users, the contact messages and the gRPC greetings. In Development, the database is created and updated by EF Core migrations on startup, and it is git-ignored. No email sender is configured, so after registering, use the "Click here to confirm your account" link on the confirmation page.
+The SQLite database (`SampleApp/app.db`) stores the Identity users, the contact messages and the gRPC greetings. The database is created and updated by EF Core migrations when the app starts (in every environment), and it is git-ignored. No email sender is configured, so after registering, use the "Click here to confirm your account" link on the confirmation page.
+
+The app serves plain HTTP. HTTPS redirection and HSTS are turned on only when an HTTPS port is configured with the `ASPNETCORE_HTTPS_PORT` environment variable (for example behind a TLS reverse proxy).
 
 A background worker (`Services/Worker.cs`) writes a log line every minute.
 
@@ -66,7 +68,7 @@ dotnet run --project SampleApp      # then open http://localhost:8080
 dotnet test SampleApp.slnx          # runs SampleApp.Tests
 ```
 
-The tests start the app in memory (no ports needed) with a temporary database, so they don't touch `SampleApp/app.db`. Open-Meteo is replaced by a stub (`SampleApp.Tests/OpenMeteoStub.cs`) so the tests run offline. GitHub Actions builds and tests the solution on every pull request (`.github/workflows/build.yml`).
+The tests start the app in memory (no ports needed) with a temporary database, so they don't touch `SampleApp/app.db`. Open-Meteo is replaced by a stub (`SampleApp.Tests/OpenMeteoStub.cs`) so the tests run offline. GitHub Actions builds and tests the solution on every pull request (`.github/workflows/build.yml`). Dependabot checks the GitHub Actions and NuGet packages weekly (`.github/dependabot.yml`).
 
 Code-style and code-quality rules (for example IDE0290, IDE0044 and CA1873) are set as warnings in `.editorconfig`. They appear in VS Code's Problems panel and in `dotnet build`.
 
